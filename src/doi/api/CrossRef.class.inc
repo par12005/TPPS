@@ -54,7 +54,7 @@ class CrossRef extends DoiApi {
       ],
       'https' => TRUE,
     ];
-    return url(static::getEndpointUrl() . '/' . $doi);
+    return url(static::getEndpointUrl() . '/' . $doi, $params);
   }
 
   /**
