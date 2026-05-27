@@ -24,7 +24,7 @@ class Dryad extends DoiApi {
   const HOST_NAME = 'datadryad.org';
   // IPv4 address.
   const HOST_IP = '34.218.162.251';
-  // Endpoint path (without trailing slash).
+  // Endpoint path (without leading and trailing slash).
   const ENDPOINT_PATH = 'api/v2/datasets';
   // Default delay between requests, in seconds.
   //
@@ -33,7 +33,7 @@ class Dryad extends DoiApi {
   const DEFAULT_DELAY = 2;
 
   /**
-   * Gets DOI Publication information from remote server dryad.
+   * Gets DOI Publication information from remote server.
    *
    * Based on code from function tpps_doi_info($doi).
    * URL example:
@@ -109,7 +109,7 @@ class Dryad extends DoiApi {
    * @param string $doi
    *   Digital Object Identifier (DOI).
    */
-  public static function loadPublicationData($doi) {
+  public static function insert($doi) {
     if (PublicationDOI::isExists($doi, static::KEY)) {
       return;
     }
