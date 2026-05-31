@@ -6,7 +6,7 @@
  */
 
 /**
- * Menu callback. Shows DOI publidation data publication_data from PubMed.
+ * Menu callback. Shows DOI publidation data from PubMed.
  */
 function tpps_report_doi_publication_data_pubmed() {
   return drupal_get_form('tpps_report_doi_publication_data_pubmed_form');
