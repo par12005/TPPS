@@ -44,35 +44,36 @@ function tpps_ncbi_batch_settings_form(array $form, array &$form_state) {
 function tpps_ncbi_batch_settings_form_submit(array $form, array &$form_state) {
   // Process 'Clear TPPS Cache' button.
   $button_name = $form_state['triggering_element']['#name'];
-  if ($button_name == TPPS_NCBI_BATCH_UPDATE_BUTTON_NAME) {
-    // Get list of organisms without Taxonomy Id.
-    $operations = [];
-    $list = tpps_get_organisms_without_taxonomy_id();
-    $total = count($list);
-    foreach ($list as $organism_id => $organism_name) {
-      if (empty($organism_name)) {
-        watchdog('tpps', "Organism #id has empty name and NCBI Taxonomy Id "
-          . "can't be found for this organism", ['@id' => $organism_id],
-          WATCHDOG_ERROR
-        );
-        continue;
-      }
-      $operations[] = [
-        'tpps_ncbi_batch_callback',
-        [$organism_id, $organism_name, $total],
-      ];
-    }
-    $batch = [
-      'title' => t('NCBI Taxonomy ID Update'),
-      'operations' => $operations,
-      'finished' => 'tpps_ncbi_batch_finished_callback',
-      'file' => drupal_get_path('module', 'tpps') . '/admin/ncbi_batch.inc',
-    ];
-    batch_set($batch);
-
-    // There is no need to explicitly call batch_process() because this is
-    // *_submit() function.
+  if ($button_name != TPPS_NCBI_BATCH_UPDATE_BUTTON_NAME) {
+    return;
   }
+  // Get list of organisms without Taxonomy Id.
+  $operations = [];
+  $list = tpps_get_organisms_without_ncbi_taxonomy_id();
+  $total = count($list);
+  foreach ($list as $organism_id => $organism_name) {
+    if (empty($organism_name)) {
+      watchdog('tpps', "Organism #id has empty name and NCBI Taxonomy Id "
+        . "can't be found for this organism", ['@id' => $organism_id],
+        WATCHDOG_ERROR
+      );
+      continue;
+    }
+    $operations[] = [
+      'tpps_ncbi_batch_callback',
+      [$organism_id, $organism_name, $total],
+    ];
+  }
+  $batch = [
+    'title' => t('NCBI Taxonomy ID Update'),
+    'operations' => $operations,
+    'finished' => 'tpps_ncbi_batch_finished_callback',
+    'file' => drupal_get_path('module', 'tpps') . '/admin/ncbi_batch.inc',
+  ];
+  batch_set($batch);
+
+  // There is no need to explicitly call batch_process() because this is
+  // *_submit() function.
 }
 
 /**
@@ -93,16 +94,12 @@ function tpps_ncbi_batch_callback($organism_id, $organism_name, $total, array &$
     $context['sandbox']['current_item'] = '';
     $context['sandbox']['total'] = $total;
   }
-  // Request NCBI.
-  $organism = tpps_organism($organism_id)->requestNcbiTaxonomyId();
-  if (!empty($organism->ncbiTaxonomyId)) {
-    $organism->saveTaxonomy();
-  }
-
+  // Get Taxonomy Id.
+  $taxonomy_id = NcbiTaxonomy::getId($organism_name);
   $label = t('NCBI Taxonomy Id for "@organism_name" (#@organism_id): @taxonomy_id', [
     '@organism_id'  => $organism_id,
     '@organism_name' => $organism_name,
-    '@taxonomy_id' => $organism->ncbiTaxonomyId ?? t('Not found'),
+    '@taxonomy_id' => $taxonomy_id ?? t('Not found'),
   ]);
   $context['results'][] = $label;
   $context['sandbox']['progress']++;
