@@ -281,11 +281,14 @@ class PhenotypeData extends FileField {
           if (!empty($file_header) && !in_array(($name ?? NULL), $file_header)) {
             $message = t('Phenotype @phenotype_id Name: Name '
               . '"<strong>@phenotype_name</strong>" do not match any column name '
-              . 'in Phenotype File.<br />Columns in file are: @column_list.',
+              . 'in Phenotype File.<br />Columns in file are: !column_list.',
               [
                 '@phenotype_id' => $i,
                 '@phenotype_name' => $name,
-                '@column_list' => implode(', ', $file_header),
+                '!column_list' => theme('item_list', [
+                  'items' => $file_header,
+                  'type' => 'OL',
+                ]),
               ]
             );
             form_set_error($organism_key . "][phenotype][phenotypes-meta][$i][name", $message);
@@ -457,7 +460,7 @@ class PhenotypeData extends FileField {
         . "Phenotypes that were not in your Phenotype Metadata file. "
         . "Please either remove these phenotypes from your Phenotype file, "
         . "or add them to your Phenotype Metadata file. The phenotypes we "
-        . "detected with missing definitions were: @list.";
+        . "detected with missing definitions were: !list.";
     }
     else {
       // Manual metadata.
@@ -469,7 +472,7 @@ class PhenotypeData extends FileField {
         . "Phenotypes that are missing in your Phenotype data file. "
         . "Please either remove these phenotypes from your Phenotype file, "
         . "or add those Phenotypes manually. The phenotypes we "
-        . "detected with missing definitions were: @list.";
+        . "detected with missing definitions were: !list.";
     }
 
     // Note: PhenotypeData::matchColumn() couldn't be used because phenotype
@@ -480,9 +483,9 @@ class PhenotypeData extends FileField {
     //
     $missing_phenotypes = array_diff($phenotype_names, $phenotype_meta_names);
     if (!empty($missing_phenotypes)) {
-      form_set_error($form_field_error_name,
-        t($message, ['@list' => implode(', ', $missing_phenotypes)]
-      ));
+      form_set_error($form_field_error_name, t($message, [
+        '!list' => theme('item_list', ['items' => $missing_phenotypes, 'type' => 'OL'])
+      ]));
       return;
     }
 
@@ -521,8 +524,10 @@ class PhenotypeData extends FileField {
             . "detected Plant Identifiers that were not "
             . "in your Plant Accession file. Please either remove these "
             . "plants from your Phenotype file, or add them to your Plant "
-            . "Accession file. The Plant Identifiers we found were: @list.",
-            ['@list' => implode(', ', $missing_trees)]
+            . "Accession file. The Plant Identifiers we found were: !list.",
+            [
+              '!list' => theme('item_list', ['items' => $missing_trees, 'type' => 'OL']),
+            ]
           ));
           return;
         }

@@ -108,11 +108,11 @@ class AssayDesignCitation extends FileField {
   public static function getParents($organism_index = NULL, array $form_state = NULL, $dom_name = NULL) {
     // WARNING: Be sure to use 'default' key in switch block
     // or explicitly set latest version number here.
-    $version = NULL;
+    $organism_key = $version = NULL;
     if (!is_null($organism_index) && !is_null($form_state)) {
       $version = SubmissionVersion::get($form_state);
     }
-    $organism_key = NULL;
+    $parents = [];
 
     if ($dom_name == static::EXISTING_STUDY_FIELD_NAME) {
       switch ($version) {
@@ -132,8 +132,10 @@ class AssayDesignCitation extends FileField {
       }
     }
     else {
-      $message = 'Requested list of the parents for not yet defined field "@dom_name".';
-      $params = ['@dom_name' => $dom_name];
+      $message = (string) t(
+        'Requested list of the parents for not yet defined field "@dom_name".',
+        ['@dom_name' => $dom_name]
+      );
       throw new Exception($message);
     }
 

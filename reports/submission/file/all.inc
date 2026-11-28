@@ -19,6 +19,7 @@ function tpps_report_submission_file_all() {
 function tpps_report_submission_file($filter = NULL) {
   $debug_mode = FALSE;
 
+  module_load_include('inc', 'tpps', 'src/Report.class');
   $data = SubmissionCache::getAll();
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
   $options = ['query' => ['token' => variable_get('tpps_api_token')]];

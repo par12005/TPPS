@@ -243,15 +243,20 @@ class SnpAssay extends FileField {
    *
    * @return array
    *   Returns list of SNP names in the file.
+   *   Returns empty array if file doesn't exist.
    */
   public static function getSnpList($organism_index, array $form_state) {
-    // Get header of the 'SNP Assay' file field.
-    $list = static::getFileHeader($organism_index, $form_state);
-    // Note: File field 'SnpAssay' has no data type selectors for columns so
-    // 1st column must be a 'SNP_ID' column. Other columns will have SNP
-    // names in the header (1st row).
-    TppsArray::removeFirst($list);
-    return $list;
+    if ($fid = static::getFileId($organism_index, $form_state)) {
+      // File exists.
+      // Get header of the 'SNP Assay' file field.
+      $list = static::getFileHeader($organism_index, $form_state);
+      // Note: File field 'SnpAssay' has no data type selectors for columns so
+      // 1st column must be a 'SNP_ID' column. Other columns will have SNP
+      // names in the header (1st row).
+      TppsArray::removeFirst($list);
+      return $list;
+    }
+    return [];
   }
 
 }

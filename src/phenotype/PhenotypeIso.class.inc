@@ -266,11 +266,13 @@ class PhenotypeIso extends FileField {
     // Note: original code checked if $missing_tree is empty to show error
     // message which is wrong and was fixed but could block submission.
     if (!empty($missing_trees)) {
-      $params = ['@list' => implode(', ', $missing_trees)];
       $message = "Mass spectrometry/Isotope file: We detected Plant "
         . "Identifiers that were not in your Plant Accession file. Please "
         . "either remove these plants from your file, or add them to your "
-        . "Plant Accession file. The Plant Identifiers we found were: @list.";
+        . "Plant Accession file. The Plant Identifiers we found were: !list.";
+      $params = [
+        '!list' => theme('item_list', ['items' => $missing_trees, 'type' => 'OL']),
+      ];
       form_set_error($form_field_error_name, t($message, $params));
     }
     if ($debug_mode ?? FALSE) {

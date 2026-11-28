@@ -173,6 +173,8 @@ class PhenotypeMeta extends FileField {
         'form_state' => $form_state,
       ];
 
+      // Update cached list of synonyms.
+      PhenotypeSynonym::resetCache();
       tpps_file_iterator($fid, 'PhenotypeMeta::validateRow', $options);
     }
   }
@@ -184,13 +186,16 @@ class PhenotypeMeta extends FileField {
    *   The item yielded by the TPPS file generator.
    * @param array $options
    *   Additional options set when calling tpps_file_iterator().
+   *   Keys are:
+   *   'organism_index' (int) Organism ordinal number. Starts from 1.
+   *   'form_state' (array) Drupal Form state array.
    */
   public static function validateRow($row, array &$options = []) {
     $organism_index = $options['organism_index'] ?? NULL;
     $organism_key = 'organism-' . $organism_index;
     $form_state = $options['form_state'] ?? NULL;
-    $form_error_name = $organism_key . '][phenotype][metadata';
-    $selected = static::getSelectedColumns($organism_index, $form_state);
+    $form_error_name = $organism_key . '][phenotype][metadata' . time();
+    // $selected = static::getSelectedColumns($organism_index, $form_state);
 
     // Get phenotype name.
     $phenotype_column_letter = static::getColumnLetter(
@@ -200,14 +205,16 @@ class PhenotypeMeta extends FileField {
     $phenotype_name = $row[$phenotype_column_letter];
     // Check if 'unit' column has empty values.
     $unit_column_letter = static::getColumnLetter(
-      $organism_index, $form_state, static::DATA_TYPE_UNIT
+      $organism_index,
+      $form_state,
+      static::DATA_TYPE_UNIT
     );
     if (empty($row[$unit_column_letter])) {
       $message = t('Phenotype Metadata File: Empty unit not allowed for '
-        . '"<strong>@phenotype_name</strong>".<br />Row: @row',
+        . '"<strong>@phenotype_name</strong>".<br />Row: !row',
         [
-          '@row' => implode(', ', $row),
           '@phenotype_name' => $phenotype_name,
+          '!row' => theme('item_list', ['items' => $row, 'type' => 'OL']),
         ]
       );
       form_set_error($form_error_name, $message);
@@ -219,7 +226,8 @@ class PhenotypeMeta extends FileField {
     ) {
       // See also Submission->getPhenotypeSynonymList().
       $attribute_column_letter = static::getColumnLetter(
-        $organism_index, $form_state,
+        $organism_index,
+        $form_state,
         static::DATA_TYPE_ATTRIBUTE
       );
 
@@ -227,10 +235,10 @@ class PhenotypeMeta extends FileField {
       $synonym_id = array_search($attribute, PhenotypeSynonym::getAll());
       if (empty($synonym_id)) {
         $message = t('Phenotype Metadata File: Phenotype synonym is missing for '
-          . '"<strong>@phenotype_name</strong>".<br />Row: @row',
+          . '"<strong>@phenotype_name</strong>".<br />Row: !row',
           [
-            '@row' => implode(', ', $row),
             '@phenotype_name' => $phenotype_name,
+            '!row' => theme('item_list', ['items' => $row, 'type' => 'OL']),
           ]
         );
         form_set_error($form_error_name, $message);
@@ -246,12 +254,14 @@ class PhenotypeMeta extends FileField {
         $message = t('Phenotype Metadata File for organism #<strong>@organism_id '
           . '("@organism_name" </strong>: Phenotype name '
           . '"<strong>@phenotype_name</strong>" from metafile was NOT found in '
-          . 'Phenotype File.<br />Phenotype File columns: @column_list.',
+          . 'Phenotype File.<br />Phenotype File columns: !column_list.',
           [
             '@organism_id' => $organism_index,
             'organism_name' => tpps_form_state_load($form_state)->getOrganismName($organism_index),
             '@phenotype_name' => $phenotype_name,
-            '@column_list' => implode(', ', $phenotype_data_header),
+            '!column_list' => theme('item_list', [
+              'items' => $phenotype_data_header, 'type' => 'OL'
+            ]),
           ]
         );
         form_set_error($form_error_name, $message);

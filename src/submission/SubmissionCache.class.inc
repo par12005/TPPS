@@ -254,6 +254,7 @@ class SubmissionCache {
    *   Returns data which must be stored in cache.
    */
   public static function buildSingle($submission) {
+    module_load_include('inc', 'tpps', 'src/Report.class');
     $data = [];
     if ($submission->isEmpty()) {
       return $data;
@@ -317,8 +318,8 @@ class SubmissionCache {
       'tags' => $submission->getTagIdList(),
       // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
       // Files.
-      static::FILES_CONTAINER => [
-        static::FILE_GROUPED_LIST => [
+      SubmissionCache::FILES_CONTAINER => [
+        SubmissionCache::FILE_GROUPED_LIST => [
           Report::TREE_ACCESSION_FILES => [],
           Report::PHENOTYPE_FILES => [],
           Report::GENOTYPE_FILES => [],

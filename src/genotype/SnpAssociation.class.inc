@@ -335,7 +335,7 @@ class SnpAssociation extends FileField {
     $fid = static::getFileId($organism_index, $form_state);
     $genotype = &$form_state['values'][$organism_key][static::DATA_TYPE] ?? NULL;
     $snps = &$genotype[static::SNPS_FIELDSET] ?? NULL;
-    $snps_assay = $snps['snps-assay'] ?? 0;
+    $genotyping_type = $snps['genotyping-type'] ?? NULL;
 
     $file_type = $snps['file-type'] ?? NULL;
     if (form_get_errors()) {
@@ -420,11 +420,11 @@ class SnpAssociation extends FileField {
         . 'We detected SNP IDs that were not in your SNP Assay. '
         . 'Please either remove these SNPs from your Association file, '
         . 'or add them to your SNP Assay. '
-        . '<br />The SNP Identifiers we found were: @list',
+        . '<br />The SNP Identifiers we found were: !list',
         [
           '@field_title' => t(static::getFieldTitle()),
           '@oidx' => $organism_index,
-          '@list' => implode(', ', $missing_items),
+          '!list' => theme('item_list', ['items' => $missing_items, 'type' => 'OL']),
         ]
       );
       form_set_error(static::getFormErrorName($organism_index), $error_message);
@@ -462,11 +462,11 @@ class SnpAssociation extends FileField {
           . 'We detected Associated Traits that were not specified in the '
           . 'Phenotype Metadata Section. Please either remove these Traits '
           . 'from your Association file, or add them to your Phenotype '
-          . 'Metadata section. <br />The Trait names we foud were: @list',
+          . 'Metadata section. <br />The Trait names we foud were: !list',
           [
             '@field_title' => t(static::getFieldTitle()),
             '@oidx' => $organism_index,
-            '@list' => implode(', ', $missing_items),
+            '!list' => theme('item_list', ['items' => $missing_items, 'type' => 'OL']),
           ]
         );
         form_set_error(static::getFormErrorName($organism_index), $error_message);
@@ -613,14 +613,9 @@ class SnpAssociation extends FileField {
    */
   public static function validateRow($row, array &$options = []) {
     static::getNamedRow($row, $options);
-    $associations = $options['associations'];
     $column_list = $options['column_list'];
     $groups = $options['associations_groups'];
     $organism_index = $options['organism_index'];
-    $params = [
-      '@field_title' => t('SNP Association File'),
-      '@list' => implode(', ', $row),
-    ];
 
     // Check if required columns has non-empty fields (values).
     $non_empty_column_list['required'] = static::getColumnOptions();

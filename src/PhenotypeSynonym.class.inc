@@ -73,7 +73,7 @@ class PhenotypeSynonym {
     // to Chado so Chado API can't be used for now.
     $use_chado = FALSE;
     if ($use_chado) {
-      $results = chado_select_record(
+      $result = chado_select_record(
         'phenotype_synonyms', ['*'], ['phenotype_synonyms_id' => $synonym_id]
       );
     }
@@ -249,6 +249,13 @@ class PhenotypeSynonym {
     $query->orderBy('cps.' . $field_name);
     //$query->addTag('debug');
     return $query->execute()->fetchAllKeyed() ?? [];
+  }
+
+  /**
+   * Resets cached version of the list the all phenotype synonyms.
+   */
+  public static function resetCache() {
+    static::getAll(TRUE);
   }
 
   /**

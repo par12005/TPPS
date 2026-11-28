@@ -274,6 +274,7 @@ function tpps_admin_panel_show_all(array &$form, array $form_state, $reset = FAL
  *   The form element of the TPPS admin panel page.
  */
 function tpps_admin_panel_reports(array &$form) {
+  module_load_include('inc', 'tpps', 'src/Report.class');
   $form['report_menu'] = [
     '#type' => 'fieldset',
     '#title' => t('TPPS Reports'),

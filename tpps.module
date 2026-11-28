@@ -449,6 +449,7 @@ function tpps_menu() {
   tpps_menu_add_submission_tag($items);
   tpps_menu_add_detials_pages($items);
   tpps_menu_add_settings_pages($items);
+  module_load_include('inc', 'tpps', 'src/Report.class');
   Report::addAllMenuItems($items);
   tpps_menu_add_submission_pages($items);
   tpps_menu_add_api($items);
