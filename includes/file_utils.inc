@@ -1502,25 +1502,44 @@ function tpps_file_get_header($data, array &$options = []) {
  *
  * @param string $url
  *   File URL.
+ * @param bool $skip_ssl_validation
+ *   If TRUE SSL Certificate validation will be skipped.
+ *   Default is FALSE (use SSL Certificate validation).
  *
  * @return string
  *   Returns file content.
+ *
+ * @TODO Minor. Replace file_get_contents() with curl which is faster.
  */
-function tpps_file_get_contents($url) {
+function tpps_file_get_contents($url, $skip_ssl_validation = FALSE) {
   $staging_domain = 'https://tgwebdev.cam.uchc.edu';
   $username = variable_get('tpps_staging_http_username', '');
   $password = variable_get('tpps_staging_http_password', '');
+  $opts = [];
 
-  // @TODO Minor. Replace file_get_contents() with curl which is faster.
   $use_include_path = FALSE;
-  $context = NULL;
   // Staging server has Basic HTTP Authorization.
   if (strpos($url, $staging_domain) === 0 && $username && $password) {
-    $auth = base64_encode($username . ':' . $password);
-    $context = stream_context_create(
-      ['http' => ['header' => 'Authorization: Basic ' . $auth]]
-    );
+    $auth = base64_encode((string) $username . ':' . (string) $password);
+    $opts['http'] = ['header' => 'Authorization: Basic ' . $auth];
   }
-  $content = file_get_contents($url, $use_include_path, $context);
-  return $content;
+  if ($skip_ssl_validation) {
+    $opts['ssl'] = [
+      'verify_peer' => false,
+      'verify_peer_name' => false,
+    ];
+  }
+  else {
+    $opts['ssl'] = [
+      'verify_peer' => true,
+      'verify_peer_name' => true,
+      // Example:
+      // 'cafile' => '/etc/ssl/certs/ca-certificates.crt',
+    ];
+  }
+  return file_get_contents(
+    $url,
+    $use_include_path,
+    /* $context */ stream_context_create($opts)
+  );
 }

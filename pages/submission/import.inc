@@ -69,6 +69,20 @@ function tpps_submission_import_form(array $form, array &$form_state, $accession
       . 'Submission will be imported as is (original version will be stored).'
     )
   ];
+  $form['tpps_submission_import_skip_ssl_certificate_validation'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Skip SSL Certificate Validation'),
+    '#default_value' => $form_state['input']['tpps_submission_import_skip_ssl_certificate_validation'] ?? FALSE,
+    '#description' => t('Default is unchecked.'
+    . '<br />Starting from PHP 5.6, file_get_contents() enables SSL '
+    . 'certificate verification by default. If server cannot confirm that the '
+    . 'certificate of the target site is trustworthy it refuses to establish '
+    . 'a secure connection and ultimately fails to download the file.'
+    . '<br />Check to temporarily skip SSL verification (only for testing/debugging)'
+    . '<br /> To check run:'
+    . '<pre>openssl s_client -connect treegenesdb.org:443 -showcerts</pre>'
+    ),
+  ];
   $form['tpps_submission_import_status'] = [
     '#type' => 'select',
     '#title' => t('Status after import'),
@@ -139,6 +153,7 @@ function tpps_submission_import_form_submit(array $form, array &$form_state) {
     // @TODO Add to import form as a checkbox.
     'new_status' => $values['tpps_submission_import_status'] ?? NULL,
     'submit_form' => $values['tpps_submission_import_submit_form'] ?? NULL,
+    'skip_ssl_validation' => $values['tpps_submission_import_skip_ssl_certificate_validation'] ?? FALSE,
   ]);
 
   drupal_goto('completed-submission/' . $new_accession);
@@ -179,7 +194,9 @@ function tpps_submission_import_download_file(array $state, array $file) {
   // $password = variable_get('tpps_staging_http_password', '');
 
   $url = $file['url'] ?? NULL;
-  $site = $state['saved_values']['tpps_submission_import']['site'] ?? NULL;
+  $import_metadata = $state['saved_values']['tpps_submission_import'] ?? NULL;
+  $skip_ssl_validation = $import_metadata['skip_ssl_validation'] ?? FALSE;
+  $site = $import_metadata['site'] ?? NULL;
   if (
     variable_get('tpps_file_use_api', FALSE)
     // Manually uploaded files. Those files are stored in shared folder
@@ -191,7 +208,7 @@ function tpps_submission_import_download_file(array $state, array $file) {
     $url = $site . '/api/file/' . $file['fid'] . '/get/' . $file['filename'];
     $url .= '?token=' . (string) variable_get('tpps_api_token');
   }
-  if (empty($content = tpps_file_get_contents($url))) {
+  if (empty($content = tpps_file_get_contents($url, $skip_ssl_validation))) {
     return NULL;
   }
   // Move file to Drupal.
@@ -453,6 +470,7 @@ function tpps_submission_import(array $data) {
     'imported_date' => format_date(REQUEST_TIME, 'custom', 'Y-m-d h:s:i O'),
     'site' => $submission->state['tpps_submission_export_site'] ?? 'https://treegenesdb.org',
     SubmissionVersion::FORM_KEY => SubmissionVersion::get($submission->state),
+    'skip_ssl_validation' => $data['skip_ssl_validation'],
   ];
   // Files.
 
