@@ -34,7 +34,7 @@ function tpps_table_display(array &$state, array $options = []) {
 function tpps_completed_display($accession = NULL) {
   $output = '';
   $submission = new Submission($accession);
-  if ($submission->isEmpty()) {
+  if ($submission->doesNotExist()) {
     drupal_set_message(t('Study "@accession" not found.',
       ['@accession' => $accession]), 'error');
     drupal_goto('tpps-admin-panel');
@@ -54,8 +54,8 @@ function tpps_completed_display($accession = NULL) {
   $title = $saved_values[TPPS_PAGE_1]['publication']['title'];
 
   $output .= "<label for='tpps_$accession'>{$title}</label><p>"
-    . t('You can view the TPPS Details page with completed and approved TPPS '
-      . 'and TGDR data <a href="@link">here</a>.',
+    . (string) t('You can view the TPPS Details page with completed and '
+      . 'approved TPPS and TGDR data <a href="@link">here</a>.',
       ['@link' => url('tpps/details/' . $accession)]
     );
   if (tpps_is_admin_or_curation()) {
@@ -63,7 +63,7 @@ function tpps_completed_display($accession = NULL) {
       'tpps-admin-panel/' . $accession) . ' ].</p>';
   }
   if (
-    $saved_values[TPPS_PAGE_1]['publication']['status'] != 'Published'
+    ($saved_values[TPPS_PAGE_1]['publication']['status'] ?? NULL) != 'Published'
     && $submission->isCreator()
   ) {
     // @TODO Minor. Do we really need an absolute link here?
