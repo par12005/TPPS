@@ -20,10 +20,12 @@
  */
 function tpps_ols_search($query, $ontology = NULL, $exact = TRUE) {
   $exact = $exact ? 'true' : 'false';
-  $args = array();
-  $args[] = "q=" . urlencode($query);
-  $args[] = "exact=$exact";
-  $args[] = "queryFields=label";
+  // @TODO See url().
+  $args = [
+    "q=" . urlencode($query),
+    "exact=$exact",
+    "queryFields=label",
+  ];
   if (!empty($ontology)) {
     $args[] = "ontology=$ontology";
   }
@@ -93,33 +95,11 @@ function tpps_ols_call($type, array $args = array()) {
  *   The constructed URL for the desired API call.
  */
 function tpps_ols_url($types, array $args = array()) {
-  $url = TPPS_OLS_BASE;
-
-  if (!is_array($types)) {
-    $url .= "$types/";
-  }
-  else {
-    // @TODO Replace with: $url .= implode('/', $types) . '/';
-    foreach ($types as $type) {
-      $url .= "$type/";
-    }
-  }
-
-  // @TODO Replace with: $url .= url($url, ['query' => $args]);
+  $url = TPPS_OLS_BASE . implode('/', (array) $types);
   if (!empty($args)) {
     $url .= "?" . implode('&', $args);
   }
-
-  // @TODO Use tpps_log().
-  print_r('OLS URL:' . $url . "\n");
-  try {
-    if (function_exists('tpps_job_logger_write')) {
-      tpps_job_logger_write('[INFO] -- OLS URL:' . $url);
-    }
-  }
-  catch (Exception $ex) {
-
-  }
+  tpps_log('OLS URL:' . $url);
   return $url;
 }
 
@@ -825,13 +805,7 @@ function tpps_ols_install_term($info) {
   }
 
   if (!$cvt) {
-    print_r("Searching OLS search for term: $term with ontology: $ontology\n");
-    try {
-      tpps_job_logger_write("[INFO] -- Searching OLS search for term: $term with ontology: $ontology");
-    }
-    catch (Exception $ex) {
-
-    }
+    tpps_log("Searching OLS search for term: $term with ontology: $ontology");
     $response = tpps_ols_search($term, $ontology)->response;
     $doc_index = 0; // default value of 0 (index from OLS search for first value found)
     if ($response->numFound == 0) {

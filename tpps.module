@@ -27,7 +27,7 @@ define('RESET_CACHE', TRUE);
 
 define("TPPS_TEMP_XLSX", "temporary://tpps_xlsx");
 define("TPPS_TEMP_ZIP", "temporary://tpps_zip");
-define("TPPS_OLS_BASE", "http://www.ebi.ac.uk/ols/api/");
+define("TPPS_OLS_BASE", "http://www.ebi.ac.uk/ols4/api/");
 // Custom cache bin is used to allow to clear only modules cached data
 // instead of whole cache clearing which could cause longer server
 // response while cache is warming up.

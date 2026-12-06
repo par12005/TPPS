@@ -1446,26 +1446,32 @@ function tpps_submit_page_4(array &$shared_state, TripalJob &$job = NULL) {
       ':type_id' => $cvterm_id_sequencing_method
     ]);
   }
-  $organism_count = $page1_values['organism']['number'];
-  for ($i = 1; $i <= $organism_count; $i++) {
-    $genotype_design_key = $shared_state['saved_values'][TPPS_PAGE_4]['organism-' . $i]['genotype']['SNPs']['genotyping-design'];
-    $genotype_design_value = tpps_form_get_genotyping_design_field_options($genotype_design_key);
-    if ($genotype_design_key > 0) {
-      tpps_log("Genotype design $genotype_design_value added to projectprop\n");
-      chado_insert_record('projectprop', [
-        'project_id' => $project_id,
-        'type_id' => $cvterm_id_sequencing_method,
-        'value' => $genotype_design_value,
-      ]);
+
+  $organism_number = $page1_values['organism']['number'];
+  for ($i = 1; $i <= $organism_number; $i++) {
+    $genotype_design_key = TppsArray::get($shared_state, [
+      'saved_values',
+      TPPS_PAGE_4,
+      'organism-' . $i,
+      'genotype',
+      'SNPs',
+      'genotyping-design'
+    ]);
+    if ($genotype_design_key) {
+      $genotype_design_value = tpps_form_get_genotyping_design_field_options($genotype_design_key);
+      if ($genotype_design_key > 0) {
+        tpps_log("Genotype design $genotype_design_value added to projectprop");
+        chado_insert_record('projectprop', [
+          'project_id' => $project_id,
+          'type_id' => $cvterm_id_sequencing_method,
+          'value' => $genotype_design_value,
+        ]);
+      }
     }
   }
 
-
-  $organism_number = $page1_values['organism']['number'];
   // RISH 8/12/2024 - New function to generate species_codes array from shared_state
   $species_codes = tpps_generate_species_codes_array_from_shared_state($shared_state);
-
-
   for ($i = 1; $i <= $organism_number; $i++) {
     // Get species codes.
     // DEPRECATED 8/12/2024 due to breaking changes made by Vlad
@@ -2177,11 +2183,11 @@ function tpps_submit_genotype(array &$shared_state, array $species_codes, $i, Tr
     print_r($options['tree_info']);
     $options['shared_state'] = $shared_state;
     // Do not process the SNP assay spreadsheet file if there is an assay design file since we'll convert to VCF and process the vcf
-    
+
     // 9/3/2026 - DEPRECATED: Without an assay design file, do not process the SNP assay (according to Meghan 2026)
     // Since the assay design file and snp assay needs to convert into VCF for proper ingestion
     // The UI requires the SNP assay file if a design file is specified
-    
+
     // if (!empty($genotype['files']['assay-design'])) {
     //   // We will generate the vcf
     //   tpps_log('Bypassing processing SNP genotype_spreadsheet file data...', [], TRIPAL_INFO);
