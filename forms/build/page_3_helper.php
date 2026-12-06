@@ -6,7 +6,7 @@
  */
 
 /**
- * This function creates fields describing the study location.
+ * Creates study location fields.
  *
  * @param array $form
  *   The form to be populated.
@@ -31,21 +31,16 @@ function tpps_study_location(array &$form, array &$form_state) {
   $form['study_location']['type'] = array(
     '#type' => 'select',
     '#title' => t('Coordinate Projection: *'),
-    '#options' => array(
-      0 => t('- Select -'),
-      1 => t('WGS 84'),
-      3 => t('NAD 83'),
-      4 => t('ETRS 89'),
-      2 => t('Custom Location (brief description)'),
-    ),
-    '#ajax' => array(
+    '#options' => Location::getTypeOptions(),
+    '#ajax' => [
       'callback' => 'tpps_update_locations',
       'wrapper' => 'common-garden-loc',
-    ),
+    ],
     '#attributes' => array(
       'data-toggle' => array('tooltip'),
       'data-placement' => array('right'),
-      'title' => array('Please select a Coordinate Projection, or select "Custom Location", to enter a custom study location'),
+      'title' => [t('Please select a Coordinate Projection, or select '
+      . '"Custom Location", to enter a custom study location')],
     ),
   );
 
@@ -59,8 +54,17 @@ function tpps_study_location(array &$form, array &$form_state) {
     '#title' => 'Location !num: *',
   );
 
-  if ($type != 2) {
-    $field['#description'] = t('Accepted formats: <br>Degrees Minutes Seconds: 41° 48\' 27.7" N, 72° 15\' 14.4" W<br>Degrees Decimal Minutes: 41° 48.462\' N, 72° 15.24\' W<br>Decimal Degrees: 41.8077° N, 72.2540° W<br>');
+  if ($type != Location::CUSTOM_LOCATION) {
+    $field['#description'] = (string) t('Accepted formats:') . (string) theme(
+      'item_list',
+      [
+        'items' => [
+          t('Degrees Minutes Seconds: 41° 48\' 27.7" N, 72° 15\' 14.4" W'),
+          t('Degrees Decimal Minutes: 41° 48.462\' N, 72° 15.24\' W'),
+          t('Decimal Degrees: 41.8077° N, 72.2540° W'),
+        ]
+      ]
+    );
   }
 
   tpps_dynamic_list($form, $form_state, 'locations', $field, array(
@@ -75,13 +79,13 @@ function tpps_study_location(array &$form, array &$form_state) {
     ),
   ));
 
-  $form['study_location']['locations']['#states'] = array(
-    'invisible' => array(
-      ':input[name="study_location[type]"]' => array('value' => '0'),
-    ),
-  );
+  $form['study_location']['locations']['#states'] = [
+    'invisible' => [
+      ':input[name="study_location[type]"]' => ['value' => Location::UNKNOWN],
+    ],
+  ];
 
-  if ($type != 2 and $type != 0) {
+  if ($type != Location::CUSTOM_LOCATION && $type != Location::UNKNOWN) {
     // @TODO Use tpps_build_google_map_wrapper().
     $form['study_location']['map-button'] = array(
       '#type' => 'button',
@@ -100,10 +104,17 @@ function tpps_study_location(array &$form, array &$form_state) {
   }
 
   $locs = tpps_get_ajax_value($form_state, ['study_location', 'locations'], NULL);
-
+  if ($locs === NULL) {
+    // When called from tpps_manage_submission_form() which is callback for
+    // the URLs like 'tpps-admin-panel/TGDRxxxx' then there is no data in
+    // 'values' and 'input' which has current submitted TPPS form step data.
+    $locs = TppsArray::get($form_state,
+      ['saved_values', TPPS_PAGE_3, 'study_location', 'locations']
+    );
+  }
   if (
-    $form_state['triggering_element']['#name'] == 'study_locations_map_button'
-    and $type != 2
+    ($form_state['triggering_element']['#name'] ?? NULL) == 'study_locations_map_button'
+    and $type != Location::CUSTOM_LOCATION
     and !empty($locs)
     and !empty($locs['number'])
   ) {
@@ -129,7 +140,6 @@ function tpps_study_location(array &$form, array &$form_state) {
       $valid_coords = FALSE;
       drupal_set_message(t('Location %num: Invalid coordinates', array('%num' => $i)), 'error');
     }
-
     if (!empty($coords) and $valid_coords) {
       // WARNING: Using $form['#attached']['js'][] causes missing Google Map
       // widget at page. Probably it's caused by using AJAX-requests to get

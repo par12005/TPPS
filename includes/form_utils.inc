@@ -279,7 +279,9 @@ function tpps_get_ajax_number(array &$state, array $parents, $up, $down, $defaul
 function tpps_get_ajax_value(array &$state, array $parents, $default = NULL, $file_name = "") {
   $page = $state['stage'];
   $value_parents = $parents;
-  array_unshift($value_parents, 'values');
+  if (($value_parents[0] ?? null) !== 'values') {
+    array_unshift($value_parents, 'values');
+  }
   $element = TppsArray::get($state, $value_parents);
   if (isset($element['#type']) and $element['#type'] != 'fieldset') {
     array_push($value_parents, '#value');
@@ -291,7 +293,9 @@ function tpps_get_ajax_value(array &$state, array $parents, $default = NULL, $fi
 
   // @todo Minor. Combine with code above to avoid duplication. Use loop.
   $complete_parents = $parents;
-  array_unshift($complete_parents, 'complete form');
+  if (($complete_parents[0] ?? null) !== 'complete form') {
+    array_unshift($complete_parents, 'complete form');
+  }
   $element = TppsArray::get($state, $complete_parents);
   if (isset($element['#type']) and $element['#type'] != 'fieldset') {
     array_push($complete_parents, '#value');
@@ -316,7 +320,9 @@ function tpps_get_ajax_value(array &$state, array $parents, $default = NULL, $fi
       $saved_value_parents[] = $item;
     }
   }
-  array_unshift($saved_value_parents, 'saved_values', $page);
+  if (($saved_value_parents[0] ?? null) !== 'saved_values') {
+    array_unshift($saved_value_parents, 'saved_values', $page);
+  }
   $saved_val = TppsArray::get($state, $saved_value_parents);
   return $saved_val ?? $default;
 }

@@ -383,9 +383,6 @@ function tpps_manage_submission_form(array $form, array $form_state, $accession 
     if ($page2_values['study_type'] != 1) {
       module_load_include('php', 'tpps', 'forms/build/page_3_helper');
       module_load_include('php', 'tpps', 'forms/build/page_3_ajax');
-      $submission->sharedState['values'] = $form_state['values'] ?? $submission->sharedState['values'];
-      $submission->sharedState['complete form']
-        = $form_state['complete form'] ?? $submission->sharedState['complete form'];
       tpps_study_location($form, $submission->sharedState);
       $study_location = $page3_values['study_location'];
       $form['study_location']['type']['#default_value'] = $study_location['type'] ?? NULL;

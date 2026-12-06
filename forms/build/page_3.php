@@ -167,12 +167,15 @@ function tpps_page_3_create_form(array &$form, array &$form_state) {
     $form['tree-accession']["species-$i"]['coord-format'] = [
       '#type' => 'select',
       '#title' => t('Coordinate Projection'),
+      // @TODO Explicitly use indexes.
+      // @TODO See constants in 'Location' class and use their indexes if
+      // possible.
       '#options' => [
-        'WGS 84',
-        'NAD 83',
-        'ETRS 89',
-        'Other Coordinate Projection',
-        'My file does not use coordinates for plant locations',
+        'WGS 84', /* 0 */
+        'NAD 83', /* 1 */
+        'ETRS 89', /* 2 */
+        'Other Coordinate Projection', /* 3 */
+        'My file does not use coordinates for plant locations', /* 4 */
       ],
       '#states' => $form['tree-accession']["species-$i"]['#states'] ?? NULL,
       // @TODO Should closing div be here?
