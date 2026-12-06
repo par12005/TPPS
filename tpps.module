@@ -3613,8 +3613,14 @@ function tpps_cache_get_cid_list() {
 
 /**
  * Implements hook 'submission_purged'.
+ *
+ * @param string $accession
+ *   Submission's accession. E.g., 'TGDRxxxx'.
  */
 function tpps_submission_purged($accession) {
+  if (method_exists('SubmissionCache', 'remove')) {
+    SubmissionCache::remove($accession);
+  }
   tpps_cache_clear_all();
   drupal_set_message(
     t("Submission @accession and it's files was removed and cache was cleared.",

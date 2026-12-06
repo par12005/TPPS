@@ -1159,8 +1159,6 @@ class Submission {
     $this->state = NULL;
     $this->sharedState = NULL;
 
-    // Update cached list of the accessions.
-    SubmissionCache::getAccessionList([], $reset = TRUE);
     // Do not allow chaining methods because object destroyed.
     return NULL;
   }
