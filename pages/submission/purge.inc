@@ -23,9 +23,9 @@ function tpps_submission_purge_form(array $form, array &$form_state, $accession 
     ['@accession' => $accession]
   );
   $cancel_redirect = 'tpps/submission';
-  $description = t("Submission @accession will be totally removed, including:",
+  $description = (string) t("Submission @accession will be totally removed, including:",
     ['@accession' => $accession]
-  ) . theme('item_list', [
+  ) . (string) theme('item_list', [
     'items' => [
       'Record in "public.tpps_submission" table',
       'All the files (in force mode)',
@@ -35,8 +35,8 @@ function tpps_submission_purge_form(array $form, array &$form_state, $accession 
       "Data loaded into database",
     ],
   ])
-  . t('Useful links:')
-  . theme('item_list', [
+  . (string) t('Useful links:')
+  . (string) theme('item_list', [
     'items' => [
       t('To partly remove submission use "!remove_page_link".',
       [
@@ -86,5 +86,6 @@ function tpps_submission_purge_form_submit(array $form, array &$form_state) {
     'remove_files' => TRUE,
   ];
   tpps_submission_load($accession)->purge($purge_options);
+
   drupal_goto('tpps/submission');
 }

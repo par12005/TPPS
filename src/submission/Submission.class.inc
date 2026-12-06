@@ -286,7 +286,7 @@ class Submission {
         $this->$name = $value;
       }
       else {
-        throw new Exception("Inexistent property: $name");
+        throw new \Exception("Inexistent property: $name");
       }
     }
     return $this;
@@ -299,17 +299,27 @@ class Submission {
    *   Class property name.
    *
    * @return mixed
-   *   Returns property value.
+   *   Returns property value by reference.
    *
    * @throws Exception
    *   When requested non-existing property.
    */
-  public function __get($name) {
-    if (property_exists($this, $name)) {
-      return $this->$name;
+  public function &__get($name) {
+    // Allow to overwrite magic with custom getter.
+    $func = tpps_snake_to_camel_case('get_' . $name);
+    if (method_exists($this, $func)) {
+      return $this->$func();
     }
     else {
-      throw new Exception("Inexistent property: $name");
+      if (property_exists($this, $name)) {
+        // WARNING: Do not use static properties because property_exists()
+        // will return TRUE for static properties too,
+        // which would fail on $this->$name.
+        return $this->$name;
+      }
+      else {
+        throw new \Exception("Inexistent property: $name");
+      }
     }
   }
 
@@ -376,7 +386,7 @@ class Submission {
    */
   public function unset(array $parents) {
 
-    throw Exception('Not yet tested');
+    throw new \Exception('Not yet tested');
 
     // Last element is always a field name.
     $field_name = end($parents);
@@ -507,7 +517,7 @@ class Submission {
       !in_array($status, $this->getStatusList())
       && $status != Submission::STATUS_APPROVED_DELAYED
     ) {
-      throw new Exception(
+      throw new \Exception(
         t('Submission status @status is not allowed.', ['@status' => $status])
       );
     }
@@ -639,7 +649,7 @@ class Submission {
         ['@backtrace' => print_r($stack, 1)],
         WATCHDOG_ERROR
       );
-      throw new Exception($message);
+      throw new \Exception($message);
     }
     // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
     // Set status.
@@ -654,7 +664,7 @@ class Submission {
     // there is no special db table field for this. Let's use SubmissionCache
     // class which updates every time submission is stored.
     $memory_updated = $this->get(['updated']);
-    $cached_submission = SubmissionCache::get($this->accession, $reset = FALSE);
+    $cached_submission = SubmissionCache::get($this->accession, /* $reset */ FALSE);
     if (is_null($cached_submission)) {
       // Submission was removed.
       // We could try to request cached Submission again with $reset=TRUE but
@@ -743,7 +753,7 @@ class Submission {
   public function hasFiles() {
     $cached_submission = SubmissionCache::get($this->accession);
     if (empty($cached_submission)) {
-      $cached_submission = SubmissionCache::get($this->accession, $reset = TRUE);
+      $cached_submission = SubmissionCache::get($this->accession, /* $reset */ TRUE);
     }
     if (!empty($cached_submission)) {
       return !empty(count($cached_submission['file']['id_list']));
@@ -753,7 +763,7 @@ class Submission {
         "Can't get list of files for submission @accession",
         ['@accession' => $this->accession]
       );
-      //throw new Exception($message);
+      //throw new \Exception($message);
     }
   }
 
@@ -1085,7 +1095,7 @@ class Submission {
     ];
     if (empty($sql[$table])) {
       $message = t("Can't find sql-query for table @table.", ['@table' => $table]);
-      throw new Exception($message);
+      throw new \Exception((string) $message);
     }
     else {
       return $sql[$table];
@@ -1108,7 +1118,7 @@ class Submission {
    *   Returns TRUE if submission was cached and FALSE otherwise.
    */
   public function isCached() {
-    return !empty(SubmissionCache::get($this->accession, $reset = TRUE));
+    return !empty(SubmissionCache::get($this->accession, /* $reset */ TRUE));
   }
 
   /**
@@ -1134,7 +1144,7 @@ class Submission {
       $this->removeFiles($force = FALSE);
     }
     else {
-      throw new Exception('Ability to specify parts to be removed not yet implemented');
+      throw new \Exception('Ability to specify parts to be removed not yet implemented');
     }
   }
 
@@ -1216,7 +1226,7 @@ class Submission {
   public function load($generate_shared_state = FALSE, array $data = NULL) {
     global $user;
     if (empty($this->accession)) {
-      throw new Exception(t('Study accession is empty.'));
+      throw new \Exception((string) t('Study accession is empty.'));
     }
 
     // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -1572,7 +1582,7 @@ class Submission {
         // To generate Shared State data from DB will be used and all changes
         // made in memory will be overwritten.
         // But $this->state is empty so it will be probably 'status' and 'uid'.
-        $this->load($generate_shared_state = TRUE);
+        $this->load(/* generate_shared_state */ TRUE);
       }
     }
     return $this->sharedState;
@@ -1588,7 +1598,7 @@ class Submission {
    * @return string
    *   Returns Submission's status
    */
-  public function &getStatus(bool $reset = FALSE) {
+  public function &getStatus() {
     if (empty($this->status) && !empty($this->accession)) {
       $this->load();
     }
@@ -2269,7 +2279,7 @@ class Submission {
         }
         else {
           $message = "Zenodo Deposit was published and can't be removed.";
-          throw new Exception($message);
+          throw new \Exception($message);
         }
       }
     }
@@ -2356,7 +2366,7 @@ class Submission {
     // WARNING: Using objects is required.
     $primary_author = $this->sharedState['saved_values'][TPPS_PAGE_1]['primaryAuthor'] ?? NULL;
     if (empty($primary_author)) {
-      throw new Exception('Primary Author field is empty');
+      throw new \Exception('Primary Author field is empty');
     }
     else {
       $creator_list[] = (object) [
@@ -2552,6 +2562,9 @@ class Submission {
   /**
    * Uploads all files to the Zenodo Deposit.
    *
+   * @param string $action
+   *   Name of the action. Possible values are: 'create', 'delete', 'update'.
+   *
    * @throws Exception
    *   When study wasn't found.
    *
@@ -2560,14 +2573,16 @@ class Submission {
    */
   public function actionAllFilesZenodo($action) {
     if (!in_array($action, ['create', 'delete', 'update'])) {
-      throw new Exception(t("Unsupported Zenodo File's action: @action.",
-        ['@action' => $action]
-      ));
+      $message = t(
+        "Unsupported Zenodo File's action: @action.", ['@action' => $action]
+      );
+      throw new \Exception((string) $message);
     }
     if (empty($deposit_id = $this->getZenodoDepositId())) {
-      throw new Exception(t('Submission "@accession" has empty Zenodo Deposit Id.',
+      $message = t('Submission "@accession" has empty Zenodo Deposit Id.',
         ['@accession' => $accession]
-      ));
+      );
+      throw new \Exception((string) $message);
     }
     if (empty($fid_list = array_keys($this->getFileIdList()))) {
       // Study could have no files. It's not an error.
@@ -2592,9 +2607,10 @@ class Submission {
       }
       catch (Exception $e) {
         // Can't get deposition.
-        throw new Exception(t('Deposition "@deposit_id" not found.',
+        $message = t('Deposition "@deposit_id" not found.',
           ['@deposit_id' => $deposit_id]
-        ));
+        );
+        throw new \Exception((string) $message);
       }
 
       switch ($action) {
