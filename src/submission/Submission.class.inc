@@ -1060,7 +1060,6 @@ class Submission {
     if (empty($project_id)) {
       return NULL;
     }
-    // @TODO Execute $stocks_sql and use plain list of ids instead of query.
     $stocks_sql = "SELECT stock_id FROM chado.project_stock WHERE project_id = $project_id";
     // @TODO Minor. Move this check to class constructor method or just remove.
     if (strpos($this->accession, 'TGDR') !== FALSE && strlen($this->accession) >= 7) {
@@ -1078,9 +1077,12 @@ class Submission {
       'chado.phenotype_to_synonym' => 'DELETE FROM ' . $table
         . ' WHERE phenotype_id IN (SELECT phenotype_id FROM chado.stock_phenotype
         WHERE stock_id IN (' . $stocks_sql . '))',
-      'chado.phenotype' => 'DELETE FROM ' . $table . ' WHERE phenotype_id IN
-        (SELECT phenotype_id FROM chado.stock_phenotype WHERE stock_id IN
-        (' . $stocks_sql . '))',
+      'chado.phenotype' => 'DELETE FROM ' . $table . '
+        WHERE phenotype_id IN (
+          SELECT phenotype_id FROM chado.stock_phenotype
+          WHERE stock_id IN (' . $stocks_sql . ')
+        )
+        OR uniquename LIKE \'' . $accession . '-%\'',
       'chado.stock_genotype' => "DELETE FROM $table WHERE stock_id IN ( $stocks_sql)",
       'chado.stock_phenotype' => "DELETE FROM $table WHERE stock_id IN ($stocks_sql)",
       'chado.stock' => "DELETE FROM $table WHERE stock_id IN ($stocks_sql)"
@@ -1090,8 +1092,6 @@ class Submission {
       // Accession.
       'chado.genotype_reads_per_plant' => "DELETE FROM $table WHERE study_accession = '$accession'",
       'chado.plants_per_marker' => "DELETE FROM $table WHERE study_accession = '$accession'",
-      // Accession with suffix.
-      'chado.phenotype' => "DELETE FROM $table WHERE uniquename LIKE '$accession-%'",
     ];
     if (empty($sql[$table])) {
       $message = t("Can't find sql-query for table @table.", ['@table' => $table]);
