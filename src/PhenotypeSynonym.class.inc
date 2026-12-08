@@ -149,21 +149,27 @@ class PhenotypeSynonym {
         ];
       }
     }
-    if (empty($synonym_list) || empty($id_list)) {
+    if (empty($synonym_list)) {
+      tpps_log('List of the phenotype synonyms is empty. Nothing to do.');
       return;
     }
-
+    if (empty($id_list)) {
+      tpps_log('List of the phenotype id is empty. Nothing to do.');
+      return;
+    }
     if ($debug_mode ?? FALSE) {
       tpps_log($synonym_list, 'synonym_list');
+      tpps_log($id_list, 'id_list');
     }
-
     foreach ($id_list as $uniquename => $phenotype_id) {
-      // $uniquename exampe: 'TGDR824-ID_18-11-leaf A-154-Piln-unit'
-      // Ordinal number:      0       1     2  3      4   5    6.
-      // $phenotype_name exampe: 'leaf A'
-      // But phenotype name could be a one letter!..
+      // Example of the single row:
+      // [TGDR1500-ALAA20-1-1-Adaxial stomata numbers-0-Potr] => 7100702
+      //  0        1      2 3 4                       5 6
+      // $phenotype_name exampe: 'adaxial stomata numbers'.
+      //
+      // WARNING: phenotype name could be a one letter!
       // The other way is to get phenotype original name in $id_list.
-      $phenotype_name = explode('-', strtolower($uniquename))[3];
+      $phenotype_name = explode('-', strtolower($uniquename))[4];
       foreach ($synonym_list as $synonym_id => $synonym_data) {
         if (strtolower($synonym_data['short_name']) == $phenotype_name) {
           // Store relation between Phenotype Id and Synonym Id.
