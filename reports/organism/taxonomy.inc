@@ -84,8 +84,9 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
       if (!empty($value)) {
         $formatted = '<div id="' . $formatted . '"></div>'
           . l(
-            $formatted, 'admin/reports/db/chado.organism',
-            ['query' => ['chado.organism.organism_id' => $formatted]]
+            $formatted,
+            request_path(),
+            ['query' => ['filter' => 'below', 'co__organism_id' => $formatted]]
           );
       }
       break;
