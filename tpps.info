@@ -41,7 +41,6 @@ files[] = src/PhenotypeUnit.class.inc
 files[] = src/NextFlowManager.class.inc
 
 ; Misc
-files[] = src/Report.class.inc
 files[] = src/FormState.class.inc
 files[] = src/CvTerm.class.inc
 files[] = src/CorsProxy.class.inc
