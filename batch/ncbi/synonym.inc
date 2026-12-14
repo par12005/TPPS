@@ -18,7 +18,8 @@ define('TPPS_NCBI_BATCH_UPDATE_BUTTON_NAME', 'ncbi_batch_update');
 function tpps_batch_ncbi_synonym_form(array $form, array &$form_state) {
   global $_SESSION;
 
-  $session_name = 'tpps_batch_ncbi_synonym';
+  $key = 'ncbi';
+  $session_name = 'tpps_batch_' . $key . '_synonym';
   // Show results of previous batch (if any).
   // @todo Show better report as a table.
   if (!empty($_SESSION[$session_name])) {
@@ -29,14 +30,28 @@ function tpps_batch_ncbi_synonym_form(array $form, array &$form_state) {
     unset($_SESSION[$session_name]);
   }
 
-  $report_path = 'admin/reports/tpps/organism/synonym_list';
+  $report_path = 'admin/reports/tpps/organism/synonym/' . $key . '/accepted';
+
   $form['report'] = [
-    '#markup' => theme('item_list', [
-      'items' => [
-        l(t("View list of the existing Organism's Synonyms."), $report_path),
-        t('Note: New synonyms will be stored into "chado.organismprop" table.'),
-      ],
-    ]),
+    '#markup' => (string) t('Note: New synonyms will be stored into '
+      . '"chado.organismprop" table. <br />Reports:')
+      . (string) theme('item_list', [
+        'items' => [
+          // Note: 'Accepted' means synonym name was stored into 'chado.organism'
+          // table where usually synonyms must not be stored.
+          l(
+            t(
+              "List of the accepted @source organism's synonyms.",
+              ['@source' => strtoupper($key)]
+            ),
+            $report_path
+          ),
+          l(
+            t('Organism Synonym List'),
+            'admin/reports/tpps/organism/synonym/list'
+          ),
+        ],
+      ]),
   ];
 
   // Button to start batch process.
