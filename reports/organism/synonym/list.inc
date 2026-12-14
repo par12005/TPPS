@@ -8,63 +8,35 @@
 /**
  * Menu callback. Shows list of the all synonyms per organism.
  *
- * URL: /admin/reports/tpps/organism/synonym/list.
+ * URL: admin/reports/tpps/organism/synonym/list.
  *
  * @param bool $reset
  *   Flag is cache must be resetted. Default if FALSE.
  */
 function tpps_report_organism_synonym_list($reset = FALSE) {
-  $default_value = [];
-  // When TRUE organismprop_id will be appended to synonym's name.
-  $add_id_to_name = FALSE;
-
-  $cid = __FUNCTION__;
-  $cache_bin = TPPS_CACHE_BIN ?? 'cache';
-  $cache = cache_get($cid, $cache_bin);
-  $key = $cid;
-  $reset = isset($_GET['reset']) ? TRUE : ($reset ?? FALSE);
-  if ($reset || empty($cache) || empty($cache->data[$key])) {
-    // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    $rows = $default_value;
-    $prev_oid = NULL;
-    foreach (OrganismSynonym::get() as $item) {
-      $oid = $item['organism_id'];
-      // Group by organism_id to have a list of synonyms.
-      $synonym_name = $item['synonym_name'];
-      if ($add_id_to_name ?? TRUE) {
-        $synonym_name .= ' (#' . $item['organismprop_id'] . ')';
-      }
-
-      if ($oid != $prev_oid) {
-        $rows[$oid] = (array) $item;
-        $rows[$oid]['synonym_list'] = [$synonym_name];
-      }
-      else {
-        $rows[$oid]['synonym_list'][] = $synonym_name;
-      }
-      unset($rows[$oid]['synonym_name']);
-      unset($rows[$oid]['organismprop_id']);
-      $prev_oid = $oid;
-    }
-    // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    $cache->data[$key] = $rows;
-    cache_set($cid, $cache->data, $cache_bin);
+  $reset = isset($_GET['reset']) ? TRUE : $reset;
+  $data = OrganismSynonym::get(NULL, $reset);
+  $rows = [];
+  foreach ($data as $primary_id => $synonym_list) {
+    $rows[$primary_id] = [
+      'primary_id' => $primary_id,
+      'primary_name' => tpps_organism($primary_id)->name,
+      'synonym_list' => $synonym_list,
+    ];
   }
-  $rows = $cache->data[$key] ?? $default_value;
-  // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
   // Output.
   $header = [
-    ['data' => t('Organism Id'), 'field' => 'organism_id'],
-    ['data' => t('Genus'), 'field' => 'genus'],
-    ['data' => t('Species'), 'field' => 'species'],
-    ['data' => t('Infraspecific Name'), 'field' => 'infraspecific_name'],
-    ['data' => t('Synonym List'), 'field' => 'synonym_list'],
+    ['data' => '#'],
+    ['data' => t('Primary Organism Id'), 'field' => 'primary_id', 'sort' => 'asc'],
+    ['data' => t('Primary Organism Name'), 'field' => 'primary_name'],
+    ['data' => t('Synonym List')],
   ];
   return Report::print([
     'name' => 'organism_synonym_list',
     'header' => $header,
     'rows' => $rows,
-    'pager' => 'both',
+    'pager' => 'none',
+    'row_counter' => TRUE,
   ], $reset);
 }
 
@@ -93,7 +65,7 @@ function tpps_report_organism_synonym_list_formatter(string $name, $value, array
   }
   $name = check_plain($name);
   switch ($name) {
-    case 'organism_id':
+    case 'primary_id':
       if (!empty($value)) {
         $formatted = l($formatted, 'admin/reports/db/chado.organism',
           ['query' => ['chado.organism.organism_id' => $formatted]]
@@ -102,24 +74,11 @@ function tpps_report_organism_synonym_list_formatter(string $name, $value, array
       break;
 
     case 'synonym_list':
-      $token_list = [
-        $row['genus'],
-        $row['species'],
-        $row['infraspecific_name'],
-      ];
-
-      foreach ($formatted as $index => $item) {
-        foreach ($token_list as $token) {
-          $item = str_replace(
-            $token,
-            '<strong>' . $token . '</strong>',
-            $item
-          );
-        }
-        $formatted[$index] = $item;
+      $item_list = [];
+      foreach ($formatted as $prop_id => $name) {
+        $item_list[] = $name . ' [#' . $prop_id . ']';
       }
-
-      $formatted = theme('item_list', ['items' => $formatted, 'type' => 'ol']);
+      $formatted = theme('item_list', ['items' => $item_list, 'type' => 'ol']);
       break;
   }
   return $formatted;

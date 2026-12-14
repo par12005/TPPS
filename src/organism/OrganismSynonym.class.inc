@@ -58,7 +58,7 @@ class OrganismSynonym {
       if (empty($id)) {
         $message = t("Organism Id can't be found for name: '@key'",
           ['@key' => $organism_key]);
-        throw new Exception($message);
+        throw new Exception((string) $message);
       }
       return (int) $id;
     }
@@ -70,7 +70,7 @@ class OrganismSynonym {
         '!stack' => print_r($stack, 1),
       ];
       watchdog('tpps', $message . '<pre>!stack</pre>', $params);
-      throw new Exception(t($message, $params));
+      throw new Exception((string) t($message, $params));
     }
   }
 
@@ -96,41 +96,73 @@ class OrganismSynonym {
   /**
    * Gets data for 'Organism Synonym' report.
    *
-   * No need to cache result because it takes about 10 msec to build.
+   * Cache: ~20 msec / ~2 msec.
    *
    * @param int $organism_key
    *   Organism Key (id or name).
    *
    * @return array
-   *   Returns data for 'Organism Synonym' report.
+   *   If $organsim_key is empty then returns all the synonyms.
+   *   Each item of the array has format:
+   *   - key (int) primary organism id,
+   *   - value (array) List of the synonym names, where key is property id and
+   *     value is synonym name.
+   *   If $organism_key is not empty then array has only data for this organism
+   *   without primary organism id. For example:
+   *   [
+   *     124 => 'Larix decidua x Larix kaempferi',
+   *     324 => 'Larix eurolepis',
+   *     432 => 'Larix x eurolepis',
+   *     455 => 'Larix x leptoeuropaea',
+   *   ].
    *
    * @throws Exception
    *   If Organism Id couldn't be found by name.
    *   If given $organism_key is nor number neither string.
    */
-  public static function get($organism_key = NULL) {
-    $query = db_select('chado.organism', 'co');
-    // Join table in this order to show all organisms even if they
-    // doesn't have synonyms.
-    $query->leftJoin(static::TABLE, 'cop', 'cop.organism_id = co.organism_id');
-    $query->condition('cop.type_id', static::CVTERM_ID);
-    $query->addField('cop', 'organismprop_id');
-    $query->addField('co', 'organism_id');
-    $query->addField('co', 'genus');
-    $query->addField('co', 'species');
-    $query->addField('co', 'infraspecific_name');
-    $query->addField('cop', 'value', 'synonym_name');
+  public static function get($organism_key = NULL, $reset = FALSE) {
+    $default_value = [];
 
-    // Specific organism.
-    if (!empty($organism_key)) {
-      $organism_id = static::getOrganismId($organism_key);
-      $query->condition('cop.organism_id', $organism_id);
+    $cid = __METHOD__;
+    $cache_bin = TPPS_CACHE_BIN ?? 'cache';
+    $cache = cache_get($cid, $cache_bin);
+    $key = $cid;
+    if ($reset || empty($cache) || empty($cache->data[$key])) {
+      $content = $default_value;
+      // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+      $query = db_select('chado.organism', 'co');
+      // Join table in this order to show all organisms even if they
+      // doesn't have synonyms.
+      $query->innerJoin(OrganismSynonym::TABLE, 'cop', 'cop.organism_id = co.organism_id');
+      $query->condition('cop.type_id', OrganismSynonym::CVTERM_ID);
+      $query->addField('co', 'organism_id', 'primary_id');
+      $query->addField('cop', 'value', 'synonym_name');
+      $query->addField('cop', 'organismprop_id', 'prop_id');
+      $query->isNotNull('cop.value');
+
+      $query->orderBy('co.organism_id');
+      $result = $query->execute()->fetchAll(PDO::FETCH_ASSOC);
+
+      // Change structure of the output array.
+      foreach ($result as $item) {
+        $oid = (int) $item['primary_id'];
+        if (!isset($content[$oid])) {
+          $content[$oid] = [];
+        }
+        $content[$oid][(int) $item['prop_id']] = $item['synonym_name'];
+      }
+      // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+      $cache->data[$key] = $content;
+      cache_set($cid, $cache->data, $cache_bin);
     }
-    $query->orderBy('co.organism_id');
-    $query->orderBy('cop.value');
-
-    return $query->execute()
-      ->fetchAllAssoc('organismprop_id', PDO::FETCH_ASSOC);
+    $content = $cache->data[$key] ?? $default_value;
+    if (empty($organism_key)) {
+      return $content;
+    }
+    else {
+      $organism_id = OrganismSynonym::getOrganismId($organism_key);
+      return $content[$organism_id] ?? NULL;
+    }
   }
 
   /**
@@ -221,13 +253,14 @@ class OrganismSynonym {
       ->execute();
 
     if ($debug_mode ?? FALSE) {
-      watchdog('tpps', "Inserted synonym-relation to '@synonym_name' (#@id) for "
-        . "Organism Id '@organism_id'.",
+      watchdog('tpps', "Inserted synonym-relation to '@synonym_name' (#@id) "
+        . "for organism '@organism_key'.",
         [
           '@id' => $id,
-          '@organism_id' => $organism_id,
+          '@organism_key' => $organism_key,
           '@synonym_name' => $synonym_name,
-        ], WATCHDOG_INFO
+        ],
+        WATCHDOG_INFO
       );
     }
     return $id;

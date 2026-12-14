@@ -1029,15 +1029,20 @@ class Submission {
    *   Returns TRUE when sql-query was successfully executed.
    */
   public function removeLoadedData($table) {
-    if (function_exists('tpps_log')) {
-      tpps_log('DELETE ' . $table . ' values...');
-    }
+    $verbose = (bool) function_exists('tpps_log');
     $sql = $this->getQueryToClearTable($table);
-    if (!empty($sql) && db_table_exists($table)) {
-      chado_query($sql);
-      return TRUE;
+    if (empty($sql) || !db_table_exists($table)) {
+      if ($verbose) {
+        tpps_log('Loaded data from table "' . $table . '": not removed.');
+      }
+      return FALSE;
     }
-    return FALSE;
+    // Remove loaded data.
+    chado_query($sql);
+    if ($verbose) {
+      tpps_log('Loaded data from table "' . $table . '": removed.');
+    }
+    return TRUE;
   }
 
   /**

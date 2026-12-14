@@ -234,13 +234,6 @@ class OrganismTaxonomy {
     );
     $query->isNull('tot.organism_id');
 
-    // Check if organism name is not a synonym.
-    $query->leftJoin('chado.organismprop', 'op',
-      'o.organism_id = op.organism_id
-        AND op.type_id = :type_id
-        AND op.rank = 0',
-      [':type_id' => OrganismSynonym::CVTERM_ID]
-    );
     if (!empty($source_class = static::getSourceClassName($source))) {
       // Get list of the synonym organism ids (not primary id).
       $accepted_synonym_id_list = array_keys(
@@ -250,8 +243,6 @@ class OrganismTaxonomy {
         $query->condition('o.organism_id', $accepted_synonym_id_list, 'NOT IN');
       }
     }
-    // 'chado.organismprop.value' is not numeric.
-    $query->where("op.value IS NULL");
 
     if ($debug_mode ?? FALSE) {
       $query->range(0, 10);
