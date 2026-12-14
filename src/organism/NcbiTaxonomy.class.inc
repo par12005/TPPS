@@ -27,7 +27,9 @@ class NcbiTaxonomy {
   const FETCH_URL = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi';
 
   /**
-   * Name of the list of the accapted synonym names in 'chado.organism' table.
+   * Name of the list of the accepted synonym names in 'chado.organism' table.
+   *
+   * Note: real synonyms must be stored in 'chado.organismprop' table.
    *
    * Class 'StateList' is using to manage this list.
    * This list is used for reports:

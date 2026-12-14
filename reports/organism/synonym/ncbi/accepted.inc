@@ -57,7 +57,8 @@ function tpps_report_organism_synonym_accepted_helper($report_name, $list, $rese
     $names = db_select('chado.organism', 'co')
       ->condition('co.organism_id', $organism_id_list, 'IN')
       ->fields('co', array_keys($fields))
-      ->execute()->fetchAllAssoc('organism_id', PDO::FETCH_ASSOC);
+      ->execute()
+      ->fetchAllAssoc('organism_id', PDO::FETCH_ASSOC);
 
     // Build table.
     foreach ($list as $synonym_id => $primary_id) {
@@ -105,7 +106,7 @@ function tpps_report_organism_synonym_accepted_helper($report_name, $list, $rese
     'name' => $report_name,
     'header' => $header,
     'rows' => $rows,
-    'pager' => 'both',
+    'pager' => 'none',
     'row_counter' => TRUE,
   ], $reset);
 }
