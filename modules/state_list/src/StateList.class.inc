@@ -288,13 +288,17 @@ class StateList {
   }
 
   /**
-   * Clears all items from a list.
+   * Immidiately clears all items from a list.
+   *
+   * To postpone clearing to the PHP-script shutdown use:
+   * self::saveList($list_name, []);
    *
    * @param string $list_name
    *   The name of the list.
    */
   public static function clearList($list_name) {
-    self::saveList($list_name, []);
+    self::$lists[$list_name] = [];
+    self::flush();
   }
 
   /**
