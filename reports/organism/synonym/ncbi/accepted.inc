@@ -17,6 +17,7 @@ function tpps_report_organism_synonym_ncbi_accepted($reset = FALSE) {
   $reset = isset($_GET['reset']) ? TRUE : ($reset ?? FALSE);
   if (isset($_GET['clear'])) {
     NcbiTaxonomy::clearAcceptedSynonymList();
+    $reset = TRUE;
   }
   return tpps_report_organism_synonym_accepted_helper(
     'organism_synonym_ncbi_accepted',
