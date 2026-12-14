@@ -79,6 +79,16 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
   $formatted = check_plain($value);
   $name = check_plain($name);
   $right_arrow = '->';
+
+  $ncbi_primary_id = StateList::get(
+    NcbiTaxonomy::ACCEPTED_SYNONYM_LIST,
+    $row['organism_id']
+  );
+  $gbif_primary_id = StateList::get(
+    GbifSpeciesApi::ACCEPTED_SYNONYM_LIST,
+    $row['organism_id']
+  );
+
   switch ($name) {
     case 'organism_id':
       if (!empty($value)) {
@@ -121,12 +131,8 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
         $formatted = '<em>' . $formatted . '</em>';
       }
       else {
-        $primary_id = StateList::get(
-          GbifSpeciesApi::ACCEPTED_SYNONYM_LIST,
-          $row['organism_id']
-        );
-        if (!empty($primary_id)) {
-          $primary_organism = new Organism($primary_id);
+        if (!empty($gbif_primary_id)) {
+          $primary_organism = new Organism($gbif_primary_id);
           $formatted = $right_arrow . ' ' . $primary_organism->name
             . ' (#<a href="#' . $primary_organism->id . '">'
             . $primary_organism->id . '</a>)';
@@ -143,12 +149,12 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
         $formatted = '<em>' . $formatted . '</em>';
       }
       else {
-        $primary_id = StateList::get(
+        $ncbi_primary_id = StateList::get(
           NcbiTaxonomy::ACCEPTED_SYNONYM_LIST,
           $row['organism_id']
         );
-        if (!empty($primary_id)) {
-          $primary_organism = new Organism($primary_id);
+        if (!empty($ncbi_primary_id)) {
+          $primary_organism = new Organism($ncbi_primary_id);
           $formatted = $right_arrow . ' ' . $primary_organism->name
             . ' (#<a href="#' . $primary_organism->id . '">'
             . $primary_organism->id . '</a>)';
@@ -187,14 +193,18 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
       }
       break;
 
-    case 'infraspecific_name':
-    case 'type_id':
     case 'genus':
     case 'species':
-      if (!empty($row['ncbi_taxonomy_id'])) {
+    case 'infraspecific_name':
+    case 'type_id':
+      if (
+        !empty($row['ncbi_taxonomy_id'])
+        || $ncbi_primary_id
+        || $gbif_primary_id
+      ) {
         $formatted = '<span style="color:green">' . $formatted . '</span>';
       }
-      elseif (empty($row['gbif_taxonomy_id'])) {
+      elseif (empty($row['gbif_taxonomy_id']) && !$gbif_primary_id) {
         $formatted = '<span style="color:red">' . $formatted . '</span>';
       }
       break;
