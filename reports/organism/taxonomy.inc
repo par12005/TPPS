@@ -78,7 +78,9 @@ function tpps_report_organism_taxonomy() {
 function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$row) {
   $formatted = check_plain($value);
   $name = check_plain($name);
-  $right_arrow = '->';
+  $right_arrow = '-->';
+  $left_arrow = '<--';
+  $url_query = (array) drupal_get_query_parameters();
 
   $ncbi_primary_id = StateList::get(
     NcbiTaxonomy::ACCEPTED_SYNONYM_LIST,
@@ -133,9 +135,15 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
       else {
         if (!empty($gbif_primary_id)) {
           $primary_organism = new Organism($gbif_primary_id);
+          if (isset($url_query['filter'])) {
+            $params = ['query' => $url_query];
+            $params['query']['co__organism_id'] = $primary_organism->id;
+          }
+          else {
+            $params = ['fragment' => $primary_organism->id];
+          }
           $formatted = $right_arrow . ' ' . $primary_organism->name
-            . ' (#<a href="#' . $primary_organism->id . '">'
-            . $primary_organism->id . '</a>)';
+            . ' (' . l($primary_organism->id, current_path(), $params) . ')';
         }
       }
       break;
@@ -155,9 +163,15 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
         );
         if (!empty($ncbi_primary_id)) {
           $primary_organism = new Organism($ncbi_primary_id);
+          if (isset($url_query['filter'])) {
+            $params = ['query' => $url_query];
+            $params['query']['co__organism_id'] = $primary_organism->id;
+          }
+          else {
+            $params = ['fragment' => $primary_organism->id];
+          }
           $formatted = $right_arrow . ' ' . $primary_organism->name
-            . ' (#<a href="#' . $primary_organism->id . '">'
-            . $primary_organism->id . '</a>)';
+            . ' (' . l($primary_organism->id, current_path(), $params) . ')';
         }
       }
       break;
@@ -177,6 +191,7 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
         $synonym_list['gbif'] = array_search($value, $list['gbif']);
 
         $synonym_list = array_filter($synonym_list);
+        $link_title = [];
         if (!empty($synonym_list)) {
           $items = [];
           foreach ($synonym_list as $source => $synonym_id) {
@@ -184,11 +199,20 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
             //  'attributes' => ['title' => 'Synonym (by NCBI)'],
             //  'query' => ['chado.organism.organism_id' => $synonym_id],
             //]);
-            $items[$source] = '#<a href="#' . $synonym_id . '">'
-              . $synonym_id . '</a>';
+
+            if (isset($url_query['filter'])) {
+              $params = ['query' => $url_query];
+              $params['query']['co__organism_id'] = $synonym_id;
+            }
+            else {
+              $params = ['fragment' => $synonym_id];
+            }
+            $link_title[] = strtoupper($source);
+            $params['attributes']['title'] = implode(', ', array_filter($link_title));
+            $items[$synonym_id] = l($synonym_id, current_path(), $params);
           }
           $formatted = '<span title="Primary">' . $formatted
-            . '</span>&nbsp;(<-' . implode(',&nbsp;', $items) . ')';
+            . '</span>&nbsp;(' . $left_arrow . '&nbsp;' . implode(',&nbsp;', $items) . ')';
         }
       }
       break;
@@ -197,19 +221,24 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
     case 'species':
     case 'infraspecific_name':
     case 'type_id':
-      if (
-        !empty($row['ncbi_taxonomy_id'])
-        || $ncbi_primary_id
-        || $gbif_primary_id
+      $title = $color = '';
+      if (!empty($row['ncbi_taxonomy_id'])) {
+        $title = (string) t('Primary organism name');
+        $color = 'green';
+      }
+      elseif (
+        $ncbi_primary_id || ($gbif_primary_id && $ncbi_primary_id)
       ) {
-        $formatted = '<span style="color:green">' . $formatted . '</span>';
+        $title = (string) t('NCBI Synonym');
+        $color = 'blue';
       }
       elseif (empty($row['gbif_taxonomy_id']) && !$gbif_primary_id) {
-        $formatted = '<span style="color:red">' . $formatted . '</span>';
+        $title = (string) t('Not found');
+        $color = 'red';
       }
+      $formatted = '<span style="color:' . $color . '" title="' . $title . '">'
+        . $formatted . '</span>';
       break;
-
   }
-
   return $formatted;
 }
