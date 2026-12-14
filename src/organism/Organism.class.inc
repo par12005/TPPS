@@ -568,7 +568,8 @@ class Organism {
         [
           '@id' => $this->id,
           '@name' => $this->name,
-          '@generated' => $this->infraspecificRank,
+          '@generated' =>
+            $this->infraspecificRank ? $this->infraspecificRank : '""',
           '@abbr_rank' => $abbreviation_rank,
         ],
         WATCHDOG_WARNING
