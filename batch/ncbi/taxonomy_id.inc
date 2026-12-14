@@ -141,8 +141,15 @@ function tpps_batch_common_taxonomy_id_form_submit($source, array $form, array &
         batch_set($batch);
       }
       else {
-        $message = 'No organisms without ' . $source_title . ' Taxonomy Id found.';
+        $message = t('Organisms which could be updated not found.'
+          . '<br />'
+          . 'See report "<a href="@link">Organisms without @source Taxonomy Ids</a>"',
+        [
+          '@source' => $source_title,
+          '@link' => url('admin/reports/tpps/organism/' . $source . '/missing'),
+        ]);
         drupal_set_message($message);
+
       }
       // There is no need to explicitly call batch_process() because this is
       // *_submit() function.
