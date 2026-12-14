@@ -298,6 +298,7 @@ class StateList {
    */
   public static function clearList($list_name) {
     self::$lists[$list_name] = [];
+    self::$dirty[$list_name] = TRUE;
     self::flush();
   }
 
