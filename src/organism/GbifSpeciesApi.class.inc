@@ -27,7 +27,7 @@ class GbifSpeciesApi {
   const KEY = 'gbif';
 
   /**
-   * Name of the list of the accapted synonym names in 'chado.organism' table.
+   * Name of the list of the accepted synonym names in 'chado.organism' table.
    *
    * Class 'StateList' is using to manage this list.
    * This list is used for reports:
