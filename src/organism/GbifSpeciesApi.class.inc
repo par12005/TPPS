@@ -219,7 +219,9 @@ class GbifSpeciesApi {
                 $primary_organism->findId();
                 if (empty($primary_organism->id)) {
                   if (
-                    !empty($primary_organism->species)
+                    // @TODO Create separate settings page for GBIF API.
+                    variable_get('tpps_gbif_create_primary_organism', FALSE)
+                    && !empty($primary_organism->species)
                     && !empty($primary_organism->genus)
                   ) {
                     // No need to store if only $id property was set because

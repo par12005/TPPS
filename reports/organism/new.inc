@@ -58,8 +58,8 @@ function tpps_report_organism_new() {
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
   // Output.
   $links = [
-    l(t('NCBI Taxonomy Id Batch Update page'), 'admin/config/tpps/ncbi_batch'),
-    l(t('GBIF Taxonomy Id Batch Update page'), 'admin/config/tpps/gbif_batch'),
+    l(t('NCBI Taxonomy Id Batch Update page'), 'tpps/batch/ncbi/taxonomy_id'),
+    l(t('GBIF Taxonomy Id Batch Update page'), 'tpps/batch/gbif/taxonomy_id'),
   ];
   $header = [
     ['data' => t('Organism Id'), 'field' => 'organism_id'],
