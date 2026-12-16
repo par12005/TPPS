@@ -78,18 +78,19 @@ function tpps_report_organism_taxonomy() {
 function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$row) {
   $formatted = check_plain($value);
   $name = check_plain($name);
-  $right_arrow = '-->';
   $left_arrow = '<--';
   $url_query = (array) drupal_get_query_parameters();
 
-  $ncbi_primary_id = StateList::get(
-    NcbiTaxonomy::ACCEPTED_SYNONYM_LIST,
-    $row['organism_id']
-  );
-  $gbif_primary_id = StateList::get(
-    GbifSpeciesApi::ACCEPTED_SYNONYM_LIST,
-    $row['organism_id']
-  );
+  $primary_id = [
+    'ncbi' => StateList::get(
+      NcbiTaxonomy::ACCEPTED_SYNONYM_LIST,
+      $row['organism_id']
+    ),
+    'gbif' => StateList::get(
+      GbifSpeciesApi::ACCEPTED_SYNONYM_LIST,
+      $row['organism_id']
+    ),
+  ];
 
   switch ($name) {
     case 'organism_id':
@@ -125,55 +126,23 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
       break;
 
     case 'gbif_taxonomy_id':
-      if (!empty($value)) {
-        $formatted = l(
-          $formatted,
-          GbifSpeciesApi::getUrl($row['gbif_taxonomy_id'])
-        );
-        $formatted = '<em>' . $formatted . '</em>';
-      }
-      else {
-        if (!empty($gbif_primary_id)) {
-          $primary_organism = new Organism($gbif_primary_id);
-          if (isset($url_query['filter'])) {
-            $params = ['query' => $url_query];
-            $params['query']['co__organism_id'] = $primary_organism->id;
-          }
-          else {
-            $params = ['fragment' => $primary_organism->id];
-          }
-          $formatted = $right_arrow . ' ' . $primary_organism->name
-            . ' (' . l($primary_organism->id, current_path(), $params) . ')';
-        }
-      }
+      $formatted = tpps_report_organism_taxonomy_id_formatter([
+        'source' => 'gbif',
+        'primary_id' => $primary_id['gbif'],
+        'formatted' => $formatted,
+        'row' => $row,
+        'url_query' => $url_query,
+      ]);
       break;
 
     case 'ncbi_taxonomy_id':
-      if (!empty($value)) {
-        $formatted = l(
-          $formatted,
-          NcbiTaxonomy::getUrl($row['ncbi_taxonomy_id'])
-        );
-        $formatted = '<em>' . $formatted . '</em>';
-      }
-      else {
-        $ncbi_primary_id = StateList::get(
-          NcbiTaxonomy::ACCEPTED_SYNONYM_LIST,
-          $row['organism_id']
-        );
-        if (!empty($ncbi_primary_id)) {
-          $primary_organism = new Organism($ncbi_primary_id);
-          if (isset($url_query['filter'])) {
-            $params = ['query' => $url_query];
-            $params['query']['co__organism_id'] = $primary_organism->id;
-          }
-          else {
-            $params = ['fragment' => $primary_organism->id];
-          }
-          $formatted = $right_arrow . ' ' . $primary_organism->name
-            . ' (' . l($primary_organism->id, current_path(), $params) . ')';
-        }
-      }
+      $formatted = tpps_report_organism_taxonomy_id_formatter([
+        'source' => 'ncbi',
+        'primary_id' => $primary_id['ncbi'],
+        'formatted' => $formatted,
+        'row' => $row,
+        'url_query' => $url_query,
+      ]);
       break;
 
   }
@@ -203,15 +172,17 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
             if (isset($url_query['filter'])) {
               $params = ['query' => $url_query];
               $params['query']['co__organism_id'] = $synonym_id;
+              $path = current_path();
             }
             else {
-              $params = ['fragment' => $synonym_id];
+              $params = ['fragment' => $synonym_id, 'external' => TRUE];
+              $path = '';
             }
             $link_title[] = strtoupper($source);
             $params['attributes']['title'] = implode(', ', array_filter($link_title));
-            $items[$synonym_id] = l($synonym_id, current_path(), $params);
+            $items[$synonym_id] = l($synonym_id, $path, $params);
           }
-          $formatted = '<span title="Primary">' . $formatted
+          $formatted = '<span title="Primary name">' . $formatted
             . '</span>&nbsp;(' . $left_arrow . '&nbsp;' . implode(',&nbsp;', $items) . ')';
         }
       }
@@ -223,16 +194,16 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
     case 'type_id':
       $title = $color = '';
       if (!empty($row['ncbi_taxonomy_id'])) {
-        $title = (string) t('Primary organism name');
+        $title = (string) t('NCBI primary name');
         $color = 'green';
       }
       elseif (
-        $ncbi_primary_id || ($gbif_primary_id && $ncbi_primary_id)
+        $primary_id['ncbi'] || ($primary_id['gbif'] && $primary_id['ncbi'])
       ) {
-        $title = (string) t('NCBI Synonym');
+        $title = (string) t('NCBI synonym name');
         $color = 'blue';
       }
-      elseif (empty($row['gbif_taxonomy_id']) && !$gbif_primary_id) {
+      elseif (empty($row['gbif_taxonomy_id']) && !$primary_id['gbif']) {
         $title = (string) t('Not found');
         $color = 'red';
       }
@@ -241,4 +212,57 @@ function tpps_report_organism_taxonomy_formatter(string $name, $value, array &$r
       break;
   }
   return $formatted;
+}
+
+
+
+/**
+ * Formatter for the taxonomy id column.
+ *
+ * @param array $data
+ *   Data for formatter. Keys:
+ *   - 'source' string Taxonomy id source: 'ncbi' or 'gbif'.
+ *   - 'primary_id' int Primary organism Id (if any).
+ *   - 'formatted' mixed Currentl cell's value.
+ *   - 'row' array Currently formatting row.
+ *   - 'url_query' array Params from the URL.
+ *
+ * @return string
+ *   Returns formatted value.
+ */
+function tpps_report_organism_taxonomy_id_formatter(array $data) {
+    // Get class name by $source.
+  $output = '';
+  $right_arrow = '-->';
+
+  if (!empty($data['formatted'])) {
+    // Taxonomy id.
+    if (!empty($class_name = OrganismTaxonomy::getSourceClassName($data['source']))) {
+      $output = '<em>' . l(
+        $data['formatted'],
+        $class_name::getUrl($data['row'][$data['source'] . '_taxonomy_id'])
+      ) . '</em>';
+    }
+    else {
+      $output = check_plain($data['formatted']);
+    }
+  }
+  else {
+    // No taxonomy id. Let's check for synonyms.
+    if (!empty($data['primary_id'])) {
+      $primary_organism = new Organism($data['primary_id']);
+      if (isset($data['url_query']['filter'])) {
+        $params = ['query' => $data['url_query']];
+        $params['query']['co__organism_id'] = $primary_organism->id;
+        $path = current_path();
+      }
+      else {
+        $params = ['fragment' => $primary_organism->id, 'external' => TRUE];
+        $path = '';
+      }
+      $output = $right_arrow . ' ' . $primary_organism->name
+        . ' (' . l($primary_organism->id, $path, $params) . ')';
+    }
+  }
+  return $output;
 }
