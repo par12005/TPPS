@@ -4,6 +4,7 @@
  * @file
  * Gets taxonomy id for existing organisms from GBIF using Batch API.
  *
+ * Note:
  * Admnin theme was enabled for this page in tpps_admin_paths().
  */
 
@@ -130,7 +131,7 @@ function tpps_batch_gbif_synonym_callback($organism_id, $taxonomy_id, $total, ar
   // Get Taxonomy Id.
   if (!empty($synonym_list = GbifSpeciesApi::getSynonymList($taxonomy_id))) {
     foreach ($synonym_list as $synonym_name) {
-      $id_list[] = OrganismSynonym::insert($organism_id, $synonym_name, $debug_mode = 1);
+      $id_list[] = OrganismSynonym::insert($organism_id, $synonym_name);
     }
   }
   $label = t('GBIF Synonym for Organism Id "@organism_id": <strong>@id_list</strong>.', [

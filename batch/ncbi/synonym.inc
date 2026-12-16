@@ -4,6 +4,7 @@
  * @file
  * Gets taxonomy id for existing organisms from NCBI using Batch API.
  *
+ * Note:
  * Admnin theme was enabled for this page in tpps_admin_paths().
  */
 
@@ -94,11 +95,10 @@ function tpps_batch_ncbi_synonym_form_submit(array $form, array &$form_state) {
       ];
     }
     $batch = [
-      'title' => t('
-      NCBI Synonym Update'),
+      'title' => t('NCBI Synonym Update'),
       'operations' => $operations,
       'finished' => 'tpps_batch_ncbi_synonym_finished_callback',
-      'file' => drupal_get_path('module', 'tpps') . '/batch/ncbi/synonym.inc',
+      'file' => (string) drupal_get_path('module', 'tpps') . '/batch/ncbi/synonym.inc',
     ];
     batch_set($batch);
   }
@@ -132,7 +132,7 @@ function tpps_batch_ncbi_synonym_callback($organism_id, $taxonomy_id, $total, ar
   // Get Taxonomy Id.
   if (!empty($synonym_list = NcbiTaxonomy::getSynonymList($taxonomy_id))) {
     foreach ($synonym_list as $synonym_name) {
-      $id_list[] = OrganismSynonym::insert($organism_id, $synonym_name, $debug_mode = 1);
+      $id_list[] = OrganismSynonym::insert($organism_id, $synonym_name);
     }
   }
   $label = t('NCBI Synonym for Organism Id "@organism_id": <strong>@id_list</strong>.', [
