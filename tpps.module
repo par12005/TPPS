@@ -33,7 +33,7 @@ define("TPPS_OLS_BASE", "http://www.ebi.ac.uk/ols4/api/");
 // response while cache is warming up.
 define('TPPS_CACHE_BIN', 'cache_tpps');
 // To avoid duplication we just get this path at the very beginning.
-define('TPPS_MODULE_PATH', drupal_get_path('module', 'tpps'));
+define('TPPS_MODULE_PATH', (string) drupal_get_path('module', 'tpps'));
 define('TPPS_IMAGES_PATH', TPPS_MODULE_PATH . '/images/');
 define('TPPS_AJAX_URL', 'ajax/tpps');
 
@@ -2032,7 +2032,7 @@ function tpps_add_css_js($page_key = 'main', array &$form = NULL) {
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
   // Custom CSS Theme.
   $theme_path = TPPS_MODULE_PATH . '/css/themes/'
-    . variable_get('tpps_theme', 'default') . '.css';
+    . (string) variable_get('tpps_theme', 'default') . '.css';
   module_load_include('inc', 'tpps', 'includes/common');
   $dark_theme_path = TPPS_MODULE_PATH . '/css/dark_theme.css';
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -2146,6 +2146,7 @@ function tpps_add_css_js($page_key = 'main', array &$form = NULL) {
             // TPPS/TPPSc Form pages.
             $filename = 'tpps_page_' . $page_key;
           }
+          $form['#attributes']['class'][] = $filename;
           // @TODO Minor. Check if JS/CSS file exists.
           $form['#attached']['js'][] = [
             'type' => 'file',

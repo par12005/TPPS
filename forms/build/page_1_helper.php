@@ -122,15 +122,18 @@ function tpps_form_organism(array &$form, array &$form_state) {
     'synonym_container' => [
       '#type' => 'container',
       '#attributes' => [
-        'class' => ['tpps-hidden'],
+        'class' => [
+          'tpps-hidden',
+          'tpps-organism-synonym-container'
+        ],
       ],
       'is_synonym' => [
         '#type' => 'select',
         // '#title' => t('Our records indicate that <synonym name> is also known as <primary name>. Is this correct?'),
-        '#title' => t('Our records indicate that <span '
-          . 'class="tpps-organism-synonym-name"></span> is also known '
-          . 'as <span class="tpps-organism-primary-name></span>. '
-          . '<br />Use <span class="tpps-organism-primary-name"></span>?'
+        '#title' => t('Our records indicate that "<span '
+          . 'class="tpps-organism-synonym-name"></span>" is also known '
+          . 'as  "<span class="tpps-organism-primary-name"></span>". '
+          . 'Use "<span class="tpps-organism-primary-name"></span>"?'
         ),
         '#options' => [
   // @todo Add validation for '0' value.
@@ -145,6 +148,7 @@ function tpps_form_organism(array &$form, array &$form_state) {
       'synonym_name' => [
         '#type' => 'hidden',
         '#value' => NULL,
+        '#attributes' => ['class' => ['tpps-organism-synonym-name']],
       ],
     ],
     'is_tree' => [

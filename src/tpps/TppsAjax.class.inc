@@ -94,6 +94,7 @@ class TppsAjax {
     if (!empty($taxonomy['taxonomy_id'])) {
       $response['success'] = TRUE;
       $response['id'] = $taxonomy_id;
+      $response['is_synonym'] = check_plain($taxonomy['is_synonym']);
       $response['primary_name'] = $primary_name;
       $response['organism_name'] = check_plain($taxonomy['organism_name']);
       $response['source'] = 'ncbi';
@@ -106,7 +107,7 @@ class TppsAjax {
         ],
       ];
       if ($taxonomy['is_synonym']) {
-        $response['statuses'][] = t('"@organism_name" is a synonym '
+        $response['warnings'][] = t('"@organism_name" is a synonym '
           . 'to the "@primary_name" (!id) in NCBI Taxonomy.',
           [
             '@primary_name' => $primary_name,
@@ -160,8 +161,13 @@ class TppsAjax {
         return $response;
       }
       else {
+
+        // @TODO Build special message for synonym name.
+
+
         // Synonym name.
         $primary_name = $info['acceptedUsage']['canonicalName'];
+        $response['is_synonym'] = (bool) $taxonomy['is_synonym'];
         $response['synonym_taxonomy_id'] = $info['usage']['key'];
         $response['primary_taxonomy_id'] = $info['acceptedUsage']['key'];
         $response['info'] = $info;

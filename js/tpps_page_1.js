@@ -182,6 +182,12 @@
     // Show messages below or above field.
     let below = true;
 
+    // Hide synonym field.
+    $field
+      .parents('div.fieldset-wrapper').eq(0)
+      .find('.tpps-organism-synonym-container')
+      .addClass('tpps-hidden');
+
     dog('OrganismId: ' + organismId, featureName);
     if ($field.length == 0) {
       dog('Organism field not found.', featureName);
@@ -260,6 +266,13 @@
       dog('AJAX-request response found in cache.', featureName);
       Drupal.tpps.clearMessages(fieldSelector);
       var data = Drupal.tpps.ajaxCache[organismName];
+      if (data.is_synonym) {
+        Drupal.tpps.fillSynonymForm(fieldSelector, data);
+      }
+      else {
+        Drupal.tpps.resetSynonymForm(fieldSelector);
+      }
+
       Drupal.tpps.showMessages(fieldSelector, data);
       Drupal.tpps.fieldEnable(fieldSelector);
     }
@@ -275,6 +288,7 @@
         method: 'post',
         data: {'organism': organismName},
         url: url,
+
         error: function (jqXHR, textStatus, errorThrown) {
           $(fieldSelector).removeClass('validateOrganismName');
           // User changed value of the field during AJAX-request.
@@ -291,6 +305,7 @@
           dog("Organism name wasn't validated.", data, featureName)
           Drupal.tpps.fieldEnable(fieldSelector);
         },
+
         success: function(data) {
           $(fieldSelector).removeClass('validateOrganismName');
           // Store response to avoid multiple requests.
@@ -310,13 +325,71 @@
           }
           Drupal.tpps.showMessages(fieldSelector, data);
           Drupal.tpps.fieldEnable(fieldSelector);
-          // Make button 'Next' active again.
-          if (data.success) {
-            $('input.next-button').removeAttr('disabled');
+
+          if (data.is_synonym) {
+            Drupal.tpps.fillSynonymForm(fieldSelector, data);
+          }
+          else {
+            Drupal.tpps.resetSynonymForm(fieldSelector);
+            // Make button 'Next' active again.
+            if (data.success) {
+              $('input.next-button').removeAttr('disabled');
+            }
           }
         }
       });
     }
+  }
+
+  /**
+   * Resets synonym fields with data and hides them.
+   *
+   * @param fieldSelector string
+   *   Selector of the organism input field.
+   */
+  Drupal.tpps.resetSynonymForm = function(fieldSelector) {
+    let $synonymField = $(fieldSelector)
+      .parents('div.fieldset-wrapper').eq(0)
+      .find('.tpps-organism-synonym-container');
+    $synonymField
+      // Set primary name into field's label.
+      .find('span.tpps-organism-primary-name').text('').end()
+      // Set synonym name into field's label.
+      .find('span.tpps-organism-synonym-name').text('').end()
+      // Save synonym name for later use.
+      .find('input.tpps-organism-synonym-name').text('').end()
+      // Hide synonym selection field.
+      .addClass('tpps-hidden');
+  }
+
+  /**
+   * Fills synonym fields with data and shows them.
+   *
+   * @param fieldSelector string
+   *   Selector of the organism input field.
+   * @param data array
+   *   Data received by 'getOrganismTaxonomyId' AJAX-request.
+   */
+  Drupal.tpps.fillSynonymForm = function(fieldSelector, data) {
+    let $synonymField = $(fieldSelector)
+      .parents('div.fieldset-wrapper').eq(0)
+      .find('.tpps-organism-synonym-container');
+    $synonymField
+      // Set primary name into field's label.
+      .find('span.tpps-organism-primary-name').text(data.primary_name).end()
+      // Set synonym name into field's label.
+      .find('span.tpps-organism-synonym-name').text(data.organism_name).end()
+      // Save synonym name for later use.
+      .find('input.tpps-organism-synonym-name').text(data.organism_name).end()
+      // Show hidden synonym selection field.
+      .removeClass('tpps-hidden')
+      // Blink 3 times to get attention.
+      .animate({opacity: 0}, 200)
+      .animate({opacity: 1}, 200)
+      .animate({opacity: 0}, 200)
+      .animate({opacity: 1}, 200)
+      .animate({opacity: 0}, 200)
+      .animate({opacity: 1}, 200);
   }
 
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::

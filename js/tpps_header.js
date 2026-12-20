@@ -5,7 +5,6 @@
  * Note: tpps.js file will be added to the footer of the document.
  */
 
-/* global Drupal, jQuery */
 Drupal.tpps = Drupal.tpps || {};
 Drupal.tpps.lastValue = Drupal.tpps.lastValue || {};
 
@@ -13,6 +12,7 @@ Drupal.tpps.lastValue = Drupal.tpps.lastValue || {};
 // @TODO Review and remove.
 Drupal.tpps.ajaxCache = Drupal.tpps.ajaxCache || {};
 
+/* global Drupal, jQuery, dog, context, settings */
 (function ($, Drupal) {
 
   Drupal.behaviors.tppsHeader = {};
