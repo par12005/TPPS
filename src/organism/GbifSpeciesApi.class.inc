@@ -97,6 +97,8 @@ class GbifSpeciesApi {
           throw new Exception('Debug.');
         }
         $output = [
+          'organism_name' => $organism->name,
+          'is_synonym' => FALSE,
           'primary_name' => $organism->name,
           'primary_id' => $organism->id,
           'taxonomy_id' => (int) $taxonomy_id,
@@ -249,6 +251,8 @@ class GbifSpeciesApi {
             );
           }
           $output = [
+            'organism_name' => $organism->name,
+            'is_synonym' => ($organism->name != $primary_name),
             'taxonomy_id' => $taxonomy_id,
             'primary_name' => $primary_name,
             'primary_id' => $primary_id,

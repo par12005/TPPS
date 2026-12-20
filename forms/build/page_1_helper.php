@@ -89,7 +89,21 @@ function tpps_publication(array &$form, array $values, array $form_state) {
  *   The form_state of the form to be populated.
  */
 function tpps_form_organism(array &$form, array &$form_state) {
-  $field = [
+  $name_suggestions = [];
+  $organism_name_list = [
+     'Arabidopsis thaliana' => 'Primary name',
+     'Cupressus bakeri' => 'Synonom to "Hesperocyparis bakeri"',
+     'Eucalyptus cinerea subsp. triplex' => 'Primary name',
+     'Acacia scleroxyla' => 'Not found',
+  ];
+  foreach ($organism_name_list as $organism_name => $title) {
+    $name_suggestions[] = t('<a href"#" title="@title" class="tpps-suggestion"'
+      . '>@organism_name</a>', [
+        '@title' => $title,
+        '@organism_name' => $organism_name,
+      ]);
+  }
+  $subform = [
     '#type' => 'fieldset',
     'name' => [
       '#type' => 'textfield',
@@ -102,8 +116,36 @@ function tpps_form_organism(array &$form, array &$form_state) {
         . 'don\'t worry about it! We will create a new organism entry '
         . 'in the database for you.'],
       ],
-      '#description' => 'Example: '
-        . '<a href"#" class="tpps-suggestion">Arabidopsis thaliana</a>.',
+      '#description' => (empty($name_suggestions)) ? ''
+        : 'Example: ' . implode(', ', $name_suggestions) . '.',
+    ],
+    'synonym_container' => [
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['tpps-hidden'],
+      ],
+      'is_synonym' => [
+        '#type' => 'select',
+        // '#title' => t('Our records indicate that <synonym name> is also known as <primary name>. Is this correct?'),
+        '#title' => t('Our records indicate that <span '
+          . 'class="tpps-organism-synonym-name"></span> is also known '
+          . 'as <span class="tpps-organism-primary-name></span>. '
+          . '<br />Use <span class="tpps-organism-primary-name"></span>?'
+        ),
+        '#options' => [
+  // @todo Add validation for '0' value.
+          '0' => t('-- Select --'),
+          'yes' => t('Yes'),
+          'no' => t('No'),
+          'not_sure' => t("I don't know"),
+        ],
+      ],
+      // Field to store original synonym name provided by user when user
+      // decided to use primary name instead (answered 'Yes').
+      'synonym_name' => [
+        '#type' => 'hidden',
+        '#value' => NULL,
+      ],
     ],
     'is_tree' => [
       '#type' => 'select',
@@ -114,15 +156,13 @@ function tpps_form_organism(array &$form, array &$form_state) {
       ],
     ],
   ];
-  tpps_add_css_js('suggestion', $form);
 
-  tpps_dynamic_list($form, $form_state, 'organism', $field, [
+  tpps_dynamic_list($form, $form_state, 'organism', $subform, [
     'label' => 'Organism',
     'default' => 1,
-    'substitute_fields' => [
-      ['name', '#title'],
-    ],
+    'substitute_fields' => [['name', '#title']],
   ]);
+  tpps_add_css_js('suggestion', $form);
 }
 
 // [/VS]
@@ -202,13 +242,13 @@ function tpps_year(array &$form, array $values, array $form_state) {
  *   The populated form.
  */
 function tpps_secondary_authors(array &$form, array $values, array $form_state) {
-  $field = array(
+  $subform = array(
     '#type' => 'textfield',
     '#title' => "Secondary Author !num",
     '#autocomplete_path' => 'tpps/autocomplete/author',
   );
 
-  tpps_dynamic_list($form, $form_state, 'secondaryAuthors', $field, array(
+  tpps_dynamic_list($form, $form_state, 'secondaryAuthors', $subform, array(
     'label' => 'Secondary Author',
     'callback' => 'tpps_authors_callback',
     'substitute_fields' => array(

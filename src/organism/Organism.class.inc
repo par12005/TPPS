@@ -1007,7 +1007,8 @@ class Organism {
     }
 
     try {
-      $this->gbifTaxonomyId = GbifSpeciesApi::getId($this->name);
+      $taxonomy = GbifSpeciesApi::getId($this->name);
+      $this->gbifTaxonomyId = $taxonomy['taxonomy_id'] ?? NULL;
     }
     catch (Exception $e) {
       watchdog('tpps', "Can't get data from GBIF database: @message",
@@ -1038,7 +1039,8 @@ class Organism {
     }
 
     try {
-      $this->ncbiTaxonomyId = NcbiTaxonomy::getId($this->name);
+      $taxonomy = NcbiTaxonomy::getId($this->name);
+      $this->ncbiTaxonomyId = $taxonomy['taxonomy_id'] ?? NULL;
     }
     catch (Exception $e) {
       watchdog('tpps', "Can't get data from NCBI database: @message",

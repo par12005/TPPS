@@ -78,23 +78,24 @@ class TppsAjax {
 
     // Not found at GBIF. Try NCBI.
     try {
-      $result = NcbiTaxonomy::getId($organism_name);
+      $taxonomy = NcbiTaxonomy::getId($organism_name);
     }
     catch (Exception $e) {
       $response['id'] = FALSE;
       $response['success'] = FALSE;
-      $response['errors'][] = t('The Taxonomy Id was not found in GBIF taxonomic repository.');
+      $response['errors'][] = t('The Taxonomy Id was not found in NCBI taxonomic repository.');
       $response['errors'][] = $e->getMessage();
       return $response;
     }
 
-    $taxonomy_id = check_plain($result['taxonomy_id']);
-    $primary_name = check_plain($result['primary_name']);
+    $taxonomy_id = check_plain($taxonomy['taxonomy_id']);
+    $primary_name = check_plain($taxonomy['primary_name']);
 
-    if (!empty($result['taxonomy_id'])) {
+    if (!empty($taxonomy['taxonomy_id'])) {
       $response['success'] = TRUE;
       $response['id'] = $taxonomy_id;
       $response['primary_name'] = $primary_name;
+      $response['organism_name'] = check_plain($taxonomy['organism_name']);
       $response['source'] = 'ncbi';
       // Build link to NCBI Taxonomy Browser page.
       $url = NcbiTaxonomy::getUrl($taxonomy_id);
@@ -104,10 +105,25 @@ class TppsAjax {
           'title' => t('View using NCBI Taxonomy Browser'),
         ],
       ];
-      $response['statuses'][] = t(
-        'Organism "@name" found in NCBI taxonomic repository. Taxonomy Id: !id',
-        ['@name' => $primary_name, '!id' => l($taxonomy_id, $url, $params)]
-      );
+      if ($taxonomy['is_synonym']) {
+        $response['statuses'][] = t('"@organism_name" is a synonym '
+          . 'to the "@primary_name" (!id) in NCBI Taxonomy.',
+          [
+            '@primary_name' => $primary_name,
+            '@organism_name' => $taxonomy['organism_name'],
+            '!id' => l($taxonomy_id, $url, $params),
+          ]
+        );
+      }
+      else {
+        $response['statuses'][] = t('NCBI taxonomy id for "@primary_name": !id.',
+          [
+            '@primary_name' => $primary_name,
+            '@organism_name' => $taxonomy['organism_name'],
+            '!id' => l($taxonomy_id, $url, $params),
+          ]
+        );
+      }
       return $response;
     }
     // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::

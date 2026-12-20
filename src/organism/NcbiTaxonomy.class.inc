@@ -179,6 +179,8 @@ class NcbiTaxonomy {
           throw new Exception('Debug.');
         }
         $output = [
+          'organism_name' => $organism->name,
+          'is_synonym' => FALSE,
           'primary_name' => $organism->name,
           'primary_id' => $organism->id,
           'taxonomy_id' => (int) $taxonomy_id,
@@ -186,8 +188,8 @@ class NcbiTaxonomy {
         return $output;
       }
       else {
-        // If Taxonomy Id wasn't found we load organism to get it's id which
-        // will be used later.
+        // If Taxonomy Id wasn't found we load organism from DB
+        // to get organism's id by name and use it later.
         $organism->load();
         $organism_key = $organism->name;
         throw new Exception('Taxonomy Id not found in local DB.');
@@ -195,9 +197,8 @@ class NcbiTaxonomy {
     }
     catch (Exception $e) {
       // Get taxonomy id from remote DB.
-
-
-
+      // Taxonomy id of the primary name will be returned for synonym name
+      // because synonym name doesn't have taxonomy id.
       if (is_numeric($organism_key)) {
         // Organism id.
         // Organism wasn't found in local DB.
@@ -221,7 +222,7 @@ class NcbiTaxonomy {
 
           // Taxonomy Id not found.
           OrganismTaxonomy::save($organism->id, static::KEY, NULL);
-          return NULL;
+          return $output;
         }
         else {
           // Item was found.
@@ -296,6 +297,8 @@ class NcbiTaxonomy {
             );
           }
           $output = [
+            'organism_name' => $organism->name,
+            'is_synonym' => ($organism->name != $primary_name),
             'taxonomy_id' => $taxonomy_id,
             'primary_name' => $primary_name,
             'primary_id' => $primary_id,
