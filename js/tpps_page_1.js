@@ -221,6 +221,7 @@
         dog('AJAX-request response found in cache.', featureName);
         Drupal.tpps.clearMessages(fieldSelector);
         var data = Drupal.tpps.ajaxCache[organismName];
+        Drupal.tpps.updateSynonymForm(fieldSelector, data);
         Drupal.tpps.showMessages(fieldSelector, data);
         Drupal.tpps.fieldEnable(fieldSelector);
         $(this).removeClass('validateOrganismName');
@@ -266,13 +267,7 @@
       dog('AJAX-request response found in cache.', featureName);
       Drupal.tpps.clearMessages(fieldSelector);
       var data = Drupal.tpps.ajaxCache[organismName];
-      if (data.is_synonym) {
-        Drupal.tpps.fillSynonymForm(fieldSelector, data);
-      }
-      else {
-        Drupal.tpps.resetSynonymForm(fieldSelector);
-      }
-
+      Drupal.tpps.updateSynonymForm(fieldSelector, data);
       Drupal.tpps.showMessages(fieldSelector, data);
       Drupal.tpps.fieldEnable(fieldSelector);
     }
@@ -325,19 +320,32 @@
           }
           Drupal.tpps.showMessages(fieldSelector, data);
           Drupal.tpps.fieldEnable(fieldSelector);
-
-          if (data.is_synonym) {
-            Drupal.tpps.fillSynonymForm(fieldSelector, data);
-          }
-          else {
-            Drupal.tpps.resetSynonymForm(fieldSelector);
-            // Make button 'Next' active again.
-            if (data.success) {
-              $('input.next-button').removeAttr('disabled');
-            }
+          Drupal.tpps.updateSynonymForm(fieldSelector, data);
+          // Make button 'Next' active again.
+          if (data.success) {
+            $('input.next-button').removeAttr('disabled');
           }
         }
       });
+    }
+  }
+
+  // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+  // Synonym Fields
+  /**
+   * Updates synonym fields according to given 'data'.
+   *
+   * @param fieldSelector string
+   *   Selector of the organism input field.
+   * @param data array
+   *   Data received by 'getOrganismTaxonomyId' AJAX-request.
+   */
+  Drupal.tpps.updateSynonymForm = function(fieldSelector, data) {
+    if (data.is_synonym) {
+      Drupal.tpps.fillSynonymForm(fieldSelector, data);
+    }
+    else {
+      Drupal.tpps.resetSynonymForm(fieldSelector);
     }
   }
 
@@ -383,13 +391,9 @@
       .find('input.tpps-organism-synonym-name').text(data.organism_name).end()
       // Show hidden synonym selection field.
       .removeClass('tpps-hidden')
-      // Blink 3 times to get attention.
-      .animate({opacity: 0}, 200)
-      .animate({opacity: 1}, 200)
-      .animate({opacity: 0}, 200)
-      .animate({opacity: 1}, 200)
-      .animate({opacity: 0}, 200)
-      .animate({opacity: 1}, 200);
+      // Blink 3 times to get attention (2 times after field was show).
+      .animate({opacity: 0}, 200).animate({opacity: 1}, 200)
+      .animate({opacity: 0}, 200).animate({opacity: 1}, 200);
   }
 
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
