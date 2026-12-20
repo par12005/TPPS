@@ -167,6 +167,7 @@ function tpps_form_organism(array &$form, array &$form_state) {
     'substitute_fields' => [['name', '#title']],
   ]);
   tpps_add_css_js('suggestion', $form);
+  tpps_add_css_js('form_submit_lock', $form);
 }
 
 // [/VS]
