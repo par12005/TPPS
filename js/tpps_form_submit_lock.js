@@ -149,6 +149,107 @@
   }
 
   /**
+   * Prints a readable report of active submit locks to the browser console.
+   *
+   * Can inspect either a single form (by ID string or jQuery object) or all
+   * registered forms on the page when called with no arguments.
+   *
+   * Usage in browser console:
+   *   Drupal.tpps.debugFormSubmitLockList();
+   *   Drupal.tpps.debugFormSubmitLockList('my-form-id');
+   *   Drupal.tpps.debugFormSubmitLockList($('#my-form-id'));
+   *   Drupal.tpps.debugFormSubmitLockList(
+   *     $('form.tpps_form_submit_lock').first()
+   *   );
+   *
+   * @param {string|jQuery} [targetForm]
+   *   Optional form `id` attribute or jQuery-wrapped <form> element.
+   */
+  Drupal.tpps.debugFormSubmitLockList = function (targetForm) {
+    if (!window.console) {
+      return;
+    }
+
+    var formKeys = [];
+    if (typeof targetForm === 'string') {
+      formKeys = [targetForm];
+    }
+    else if (targetForm && targetForm.jquery) {
+      formKeys = [getFormKey(targetForm)];
+    }
+    else {
+      formKeys = Object.keys(Drupal.tpps.formSubmitLockList);
+    }
+
+    if (!formKeys.length) {
+      console.info('[tpps_form_submit_lock] No forms currently have active locks.');
+      return;
+    }
+
+    $.each(formKeys, function (_, formKey) {
+      var registry = Drupal.tpps.formSubmitLockList[formKey] || {};
+      var $form = $('#' + formKey);
+      var rows = [];
+
+      if ($form.length) {
+        var globalLockList = registry['*'] ? Object.keys(registry['*']) : [];
+
+        $form.find('input[type="submit"], button[type="submit"]').each(function () {
+          var $btn = $(this);
+          var lockMap = {};
+          var i;
+
+          for (i = 0; i < globalLockList.length; i++) {
+            lockMap[globalLockList[i]] = true;
+          }
+
+          $.each(registry, function (selector, lockList) {
+            if (selector !== '*' && $btn.is(selector)) {
+              $.each(lockList, function (lockName) {
+                lockMap[lockName] = true;
+              });
+            }
+          });
+
+          var activeLockList = Object.keys(lockMap);
+          rows.push({
+            button: $btn.attr('id') || $btn.attr('name') || $btn.val() || '(unnamed)',
+            disabled: $btn.prop('disabled'),
+            locks: activeLockList.length ? activeLockList.join(', ') : '(none)'
+          });
+        });
+      }
+
+      var header = '[tpps_form_submit_lock] Form: #' + formKey;
+      if (console.groupCollapsed) {
+        console.groupCollapsed(header);
+      }
+      else {
+        console.log(header);
+      }
+
+      console.log('Raw registry:', registry);
+      if (rows.length) {
+        if (console.table) {
+          console.table(rows);
+        }
+        else {
+          console.log('Buttons:', rows);
+        }
+      }
+      else {
+        console.log('Form element not found in DOM (showing raw registry only).');
+      }
+
+      if (console.groupEnd) {
+        console.groupEnd();
+      }
+    });
+  };
+
+  // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+  /**
    * Drupal behavior that binds lock events and re-applies locks after #ajax.
    *
    * Event bindings are guarded by `.once('form-submit-lock')` so they are
