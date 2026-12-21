@@ -34,10 +34,10 @@
      *   Selector of the organism input field.
      */
     reset: function(fieldSelector) {
-      let $synonymField = $(fieldSelector)
+      let $synonymForm = $(fieldSelector)
         .parents('div.fieldset-wrapper').eq(0)
         .find('.tpps-organism-synonym-container');
-      $synonymField
+      $synonymForm
         // Set primary name into field's label.
         .find('span.tpps-organism-primary-name').text('').end()
         // Set synonym name into field's label.
@@ -55,6 +55,10 @@
         fieldSelector,
         'input.next-button.btn-primary.form-submit'
       );
+      // Reset 'Use primary name?' dropdown menu field.
+      $synonymForm
+        .find('select.tpps-organism-use-primary-name')
+        .val('0');
     },
 
     /**
@@ -66,16 +70,16 @@
      *   Data received by 'getOrganismTaxonomyId' AJAX-request.
      */
     fill: function(fieldSelector, data) {
-      let $synonymField = $(fieldSelector)
-        .parents('div.fieldset-wrapper').eq(0)
+      let $synonymForm = $(fieldSelector)
+        .parents('div.fieldset-wrapper').first()
         .find('.tpps-organism-synonym-container');
-      $synonymField
+      $synonymForm
         // Set primary name into field's label.
         .find('span.tpps-organism-primary-name').text(data.primary_name).end()
         // Set synonym name into field's label.
         .find('span.tpps-organism-synonym-name').text(data.organism_name).end()
         // Save synonym name for later use.
-        .find('input.tpps-organism-synonym-name').text(data.organism_name).end()
+        // .find('input.tpps-organism-synonym-name').text(data.organism_name).end()
         // Show hidden synonym selection field.
         .removeClass('tpps-hidden')
         // Blink 3 times to get attention (2 times after field was show).
@@ -87,6 +91,35 @@
         fieldSelector,
         'input.next-button.btn-primary.form-submit'
       );
+
+      // Add unlocking when user selected 'Yes',
+      let $isSynonymField = $synonymForm
+        .find('select.tpps-organism-use-primary-name')
+        .on('change', function() {
+          if ($(this).val() != '0') {
+            if ($(this).val() == 'yes') {
+              // Note: No need to check if value of the organism name wasn't
+              // changed because each change will trigger new validation process.
+
+              // Store synonym name in hidden field.
+               $synonymForm
+                .find('input.tpps-organism-synonym-name')
+                .text(data.organism_name);
+              // Replace synonym with primary in main organism name.
+              $(fieldSelector)
+                .parents('fieldset.form-wrapper').first()
+                .find('input.tpps-organism-name')
+                .val(data.primary_name);
+              // Hide 'Use primary name' dropdown field.
+              $synonymForm.addClass('tpps-hidden');
+            }
+            Drupal.tpps.FormSubmitLock.unlock(
+              $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
+              fieldSelector,
+              'input.next-button.btn-primary.form-submit'
+            );
+          }
+        });
     }
   }
 

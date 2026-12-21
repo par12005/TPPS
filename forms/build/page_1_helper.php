@@ -110,6 +110,7 @@ function tpps_form_organism(array &$form, array &$form_state) {
       '#title' => "Species !num: *",
       '#autocomplete_path' => 'tpps/autocomplete/species',
       '#attributes' => [
+        'class' => ['tpps-organism-name'],
         'data-toggle' => ['tooltip'],
         'data-placement' => ['right'],
         'title' => ['If your species is not in the autocomplete list, '
@@ -127,7 +128,7 @@ function tpps_form_organism(array &$form, array &$form_state) {
           'tpps-organism-synonym-container'
         ],
       ],
-      'is_synonym' => [
+      'use_primary_name' => [
         '#type' => 'select',
         // '#title' => t('Our records indicate that <synonym name> is also known as <primary name>. Is this correct?'),
         '#title' => t('Our records indicate that "<span '
@@ -135,6 +136,7 @@ function tpps_form_organism(array &$form, array &$form_state) {
           . 'as  "<span class="tpps-organism-primary-name"></span>". '
           . 'Use "<span class="tpps-organism-primary-name"></span>"?'
         ),
+        '#attributes' => ['class' => ['tpps-organism-use-primary-name']],
         '#options' => [
   // @todo Add validation for '0' value.
           '0' => t('-- Select --'),
@@ -142,6 +144,8 @@ function tpps_form_organism(array &$form, array &$form_state) {
           'no' => t('No'),
           'not_sure' => t("I don't know"),
         ],
+        // @todo Restore stored value.
+        '#default_value' => '0',
       ],
       // Field to store original synonym name provided by user when user
       // decided to use primary name instead (answered 'Yes').
