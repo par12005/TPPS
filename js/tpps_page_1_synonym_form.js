@@ -1,0 +1,95 @@
+/**
+ * @file
+ *
+ * TPPS Page 1. Manage organism synonym fields.
+ */
+
+/* global Drupal, jQuery */
+(function($, Drupal) {
+  Drupal.tpps = Drupal.tpps || {};
+  Drupal.tpps.SynonymForm = Drupal.tpps.SynonymForm || {};
+
+  var SynonymForm = {
+    /**
+     * Updates synonym fields according to given 'data'.
+     *
+     * @param fieldSelector string
+     *   Selector of the organism input field.
+     * @param data array
+     *   Data received by 'getOrganismTaxonomyId' AJAX-request.
+     */
+    update: function(fieldSelector, data) {
+      if (data.is_synonym) {
+        this.fill(fieldSelector, data);
+      }
+      else {
+        this.reset(fieldSelector);
+      }
+    },
+
+    /**
+     * Resets synonym fields with data and hides them.
+     *
+     * @param fieldSelector string
+     *   Selector of the organism input field.
+     */
+    reset: function(fieldSelector) {
+      let $synonymField = $(fieldSelector)
+        .parents('div.fieldset-wrapper').eq(0)
+        .find('.tpps-organism-synonym-container');
+      $synonymField
+        // Set primary name into field's label.
+        .find('span.tpps-organism-primary-name').text('').end()
+        // Set synonym name into field's label.
+        .find('span.tpps-organism-synonym-name').text('').end()
+        // Save synonym name for later use.
+        .find('input.tpps-organism-synonym-name').text('').end()
+        // Hide synonym selection field.
+        .addClass('tpps-hidden');
+      // Release submit button.
+// console.log(
+//   $(fieldSelector).parents('form.tpps_form_submit_lock').first()
+// );
+      Drupal.tpps.FormSubmitLock.unlock(
+        $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
+        fieldSelector,
+        'input.next-button.btn-primary.form-submit'
+      );
+    },
+
+    /**
+     * Fills synonym fields with data and shows them.
+     *
+     * @param fieldSelector string
+     *   Selector of the organism input field.
+     * @param data array
+     *   Data received by 'getOrganismTaxonomyId' AJAX-request.
+     */
+    fill: function(fieldSelector, data) {
+      let $synonymField = $(fieldSelector)
+        .parents('div.fieldset-wrapper').eq(0)
+        .find('.tpps-organism-synonym-container');
+      $synonymField
+        // Set primary name into field's label.
+        .find('span.tpps-organism-primary-name').text(data.primary_name).end()
+        // Set synonym name into field's label.
+        .find('span.tpps-organism-synonym-name').text(data.organism_name).end()
+        // Save synonym name for later use.
+        .find('input.tpps-organism-synonym-name').text(data.organism_name).end()
+        // Show hidden synonym selection field.
+        .removeClass('tpps-hidden')
+        // Blink 3 times to get attention (2 times after field was show).
+        .animate({opacity: 0}, 200).animate({opacity: 1}, 200)
+        .animate({opacity: 0}, 200).animate({opacity: 1}, 200);
+      // Lock submit button.
+      Drupal.tpps.FormSubmitLock.lock(
+        $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
+        fieldSelector,
+        'input.next-button.btn-primary.form-submit'
+      );
+    }
+  }
+
+  Drupal.tpps.SynonymForm = SynonymForm;
+
+})(jQuery, Drupal);

@@ -41,6 +41,14 @@
  *   Drupal.tpps.FormSubmitLock.debug();
  *   Drupal.tpps.FormSubmitLock.debug('my-form-id');
  *   Drupal.tpps.FormSubmitLock.debug($('#my-form-id'));
+ *
+ * Usage example:
+ *  Drupal.tpps.FormSubmitLock.unlock(
+ *    $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
+ *    fieldSelector,
+ *    'input.next-button.btn-primary.form-submit'
+ *  );
+ *
  */
 /* global Drupal, jQuery */
 (function ($, Drupal) {

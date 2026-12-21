@@ -221,7 +221,7 @@
         dog('AJAX-request response found in cache.', featureName);
         Drupal.tpps.clearMessages(fieldSelector);
         var data = Drupal.tpps.ajaxCache[organismName];
-        Drupal.tpps.updateSynonymForm(fieldSelector, data);
+        Drupal.tpps.SynonymForm.update(fieldSelector, data);
         Drupal.tpps.showMessages(fieldSelector, data);
         Drupal.tpps.fieldEnable(fieldSelector);
         $(this).removeClass('validateOrganismName');
@@ -267,7 +267,7 @@
       dog('AJAX-request response found in cache.', featureName);
       Drupal.tpps.clearMessages(fieldSelector);
       var data = Drupal.tpps.ajaxCache[organismName];
-      Drupal.tpps.updateSynonymForm(fieldSelector, data);
+      Drupal.tpps.SynonymForm.update(fieldSelector, data);
       Drupal.tpps.showMessages(fieldSelector, data);
       Drupal.tpps.fieldEnable(fieldSelector);
     }
@@ -276,7 +276,14 @@
       //  + '/get_ncbi_taxonomy_id';
       let url = Drupal.settings.basePath + Drupal.settings.tpps.ajaxUrl + '/getOrganismTaxonomyId';
       // Disable button 'Next' because organism fields won't pass validation.
-      $('input.next-button').attr('disabled','disabled');
+      // $('input.next-button').attr('disabled','disabled');
+      Drupal.tpps.FormSubmitLock.unlock(
+        $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
+        'getOrganismTaxonomyId',
+        'input.next-button.btn-primary.form-submit'
+      );
+
+
       // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
       // Requiest NCBI id for organism.
       $.ajax({
@@ -320,80 +327,19 @@
           }
           Drupal.tpps.showMessages(fieldSelector, data);
           Drupal.tpps.fieldEnable(fieldSelector);
-          Drupal.tpps.updateSynonymForm(fieldSelector, data);
+          Drupal.tpps.SynonymForm.update(fieldSelector, data);
           // Make button 'Next' active again.
           if (data.success) {
-            $('input.next-button').removeAttr('disabled');
+            // $('input.next-button').removeAttr('disabled');
+            Drupal.tpps.FormSubmitLock.unlock(
+              $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
+              'getOrganismTaxonomyId',
+              'input.next-button.btn-primary.form-submit'
+            );
           }
         }
       });
     }
-  }
-
-  // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-  // Synonym Fields
-  /**
-   * Updates synonym fields according to given 'data'.
-   *
-   * @param fieldSelector string
-   *   Selector of the organism input field.
-   * @param data array
-   *   Data received by 'getOrganismTaxonomyId' AJAX-request.
-   */
-  Drupal.tpps.updateSynonymForm = function(fieldSelector, data) {
-    if (data.is_synonym) {
-      Drupal.tpps.fillSynonymForm(fieldSelector, data);
-    }
-    else {
-      Drupal.tpps.resetSynonymForm(fieldSelector);
-    }
-  }
-
-  /**
-   * Resets synonym fields with data and hides them.
-   *
-   * @param fieldSelector string
-   *   Selector of the organism input field.
-   */
-  Drupal.tpps.resetSynonymForm = function(fieldSelector) {
-    let $synonymField = $(fieldSelector)
-      .parents('div.fieldset-wrapper').eq(0)
-      .find('.tpps-organism-synonym-container');
-    $synonymField
-      // Set primary name into field's label.
-      .find('span.tpps-organism-primary-name').text('').end()
-      // Set synonym name into field's label.
-      .find('span.tpps-organism-synonym-name').text('').end()
-      // Save synonym name for later use.
-      .find('input.tpps-organism-synonym-name').text('').end()
-      // Hide synonym selection field.
-      .addClass('tpps-hidden');
-  }
-
-  /**
-   * Fills synonym fields with data and shows them.
-   *
-   * @param fieldSelector string
-   *   Selector of the organism input field.
-   * @param data array
-   *   Data received by 'getOrganismTaxonomyId' AJAX-request.
-   */
-  Drupal.tpps.fillSynonymForm = function(fieldSelector, data) {
-    let $synonymField = $(fieldSelector)
-      .parents('div.fieldset-wrapper').eq(0)
-      .find('.tpps-organism-synonym-container');
-    $synonymField
-      // Set primary name into field's label.
-      .find('span.tpps-organism-primary-name').text(data.primary_name).end()
-      // Set synonym name into field's label.
-      .find('span.tpps-organism-synonym-name').text(data.organism_name).end()
-      // Save synonym name for later use.
-      .find('input.tpps-organism-synonym-name').text(data.organism_name).end()
-      // Show hidden synonym selection field.
-      .removeClass('tpps-hidden')
-      // Blink 3 times to get attention (2 times after field was show).
-      .animate({opacity: 0}, 200).animate({opacity: 1}, 200)
-      .animate({opacity: 0}, 200).animate({opacity: 1}, 200);
   }
 
   // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
