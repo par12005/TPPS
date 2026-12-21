@@ -127,6 +127,7 @@ function tpps_form_organism(array &$form, array &$form_state) {
           'tpps-hidden',
           'tpps-organism-synonym-container'
         ],
+        'style' => 'color:red;',
       ],
       'use_primary_name' => [
         '#type' => 'select',

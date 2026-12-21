@@ -111,13 +111,14 @@
                 .find('input.tpps-organism-name')
                 .val(data.primary_name);
               // Hide 'Use primary name' dropdown field.
-              $synonymForm.addClass('tpps-hidden');
             }
             Drupal.tpps.FormSubmitLock.unlock(
               $(fieldSelector).parents('form.tpps_form_submit_lock').first(),
               fieldSelector,
               'input.next-button.btn-primary.form-submit'
             );
+            $(this).val('0');
+            $synonymForm.addClass('tpps-hidden');
           }
         });
     }

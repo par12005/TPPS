@@ -95,7 +95,7 @@
       }
       // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
       // Organisms.
-      let species = data.species?.split(',').jmap(item => item.trim());
+      let species = data.species?.split(',').map(item => item.trim());
       if (species?.length > 0) {
         // @TODO Reuse empty fields.
         // @TODO Not overwrite 1st field if it's not empty.
