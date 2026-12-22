@@ -1,0 +1,5 @@
+name = Class Hook
+description = Implements class hook system siliar to Drupal's hook system.
+core = 7.x
+package = System
+version = 7.x-1.0

@@ -1,0 +1,111 @@
+<?php
+/**
+ * @file
+ * Main file of the 'class_hook' module.
+ */
+
+/**
+ * Returns an array of class names that implement a given hook method.
+ *
+ * Mirrors module_implements(), respecting module weight order.
+ *
+ * @param string $hook
+ *   The method name to look for (e.g., 'onNodeSave').
+ * @param bool $reset
+ *   TRUE to rebuild the internal static and persistent caches.
+ *
+ * @return array
+ *   List of class names implementing the hook.
+ */
+function class_hook_implements($hook, $reset = FALSE) {
+  $implementations = &drupal_static(__FUNCTION__);
+
+  if ($reset) {
+    $implementations = NULL;
+    cache_clear_all('class_hook_implements', 'cache_bootstrap');
+  }
+
+  // Load the full map from persistent cache if static cache is empty.
+  if (!isset($implementations)) {
+    if ($cache = cache_get('class_hook_implements', 'cache_bootstrap')) {
+      $implementations = $cache->data;
+    }
+    else {
+      $implementations = [];
+    }
+  }
+
+  // Discover implementations for this specific hook on cache miss.
+  if (!isset($implementations[$hook])) {
+    $implementations[$hook] = [];
+
+    // system_list() returns enabled modules sorted by weight ASC, name ASC.
+    foreach (system_list('module_enabled') as $module) {
+      if (empty($module->info['files'])) {
+        continue;
+      }
+
+      foreach ($module->info['files'] as $file) {
+        // Only inspect files matching the *.class.inc convention.
+        if (substr($file, -10) !== '.class.inc') {
+          continue;
+        }
+
+        // Extract class name from filename (handles subdirectories like includes/Foo.class.inc).
+        $class = basename($file, '.class.inc');
+
+        // class_exists() triggers Drupal's registry autoloader.
+        if (class_exists($class) && method_exists($class, $hook)) {
+          $implementations[$hook][] = $class;
+        }
+      }
+    }
+
+    // Persist the updated map.
+    cache_set('class_hook_implements', $implementations, 'cache_bootstrap');
+  }
+
+  return $implementations[$hook];
+}
+
+/**
+ * Invokes a hook method on all implementing classes and merges the results.
+ *
+ * Mirrors module_invoke_all(). Assumes static methods on the target classes.
+ *
+ * @param string $hook
+ *   The method name to invoke.
+ * @param mixed ...
+ *   Additional arguments to pass to each class method.
+ *
+ * @return array
+ *   Merged return values from all implementing classes.
+ */
+function class_hook_invoke_all($hook) {
+  $args = func_get_args();
+  array_shift($args); // Remove $hook.
+
+  $return = [];
+  foreach (class_hook_implements($hook) as $class) {
+    $result = call_user_func_array(array($class, $hook), $args);
+    if (isset($result) && is_array($result)) {
+      $return = array_merge_recursive($return, $result);
+    }
+    elseif (isset($result)) {
+      $return[] = $result;
+    }
+  }
+
+  return $return;
+}
+
+/**
+ * Passes data by reference to all implementing classes for alteration.
+ *
+ * Mirrors drupal_alter().
+ */
+function class_hook_alter($hook, &$data, &$context1 = NULL, &$context2 = NULL) {
+  foreach (class_hook_implements($hook) as $class) {
+    $class::$hook($data, $context1, $context2);
+  }
+}
