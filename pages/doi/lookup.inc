@@ -18,7 +18,7 @@ function tpps_doi_lookup_form(array $form, array &$form_state, $doi1 = '', $doi2
   $description = '';
   // Build list of DOI-related reports.
   if (variable_get('tpps_doi_lookup_show_report_links', FALSE)) {
-    $description .= theme('item_list', [
+    $description .= (string) theme('item_list', [
       'items' => [
         t('CORS Proxy Server Status: <strong>@status</strong>',
           ['@status' => CorsProxy::isUp() ? t('Up') : t('Down')]
@@ -44,10 +44,10 @@ function tpps_doi_lookup_form(array $form, array &$form_state, $doi1 = '', $doi2
         // Not yet processed.
         $other_doi_list[] = l($value, '', $params);
       }
-      $description .= theme('item_list', [
+      $description .= (string) theme('item_list', [
         'title' => t(PublicationDoi::PD_KEY),
         'items' => $suggestions,
-      ]) . theme('item_list', [
+      ]) . (string) theme('item_list', [
         'title' => t(PublicationDoi::NOPD_KEY),
         'items' => $other_doi_list,
       ]);
