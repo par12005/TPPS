@@ -3478,4 +3478,56 @@ class Submission {
     return var_export($export, 1);
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   */
+  public static function alterReportList(array &$data) {
+    $data['submission'] = [
+      'weight' => 90,
+      'imported' => [
+        'title' => variable_get('tpps_report_submission_imported_title', 'Imported Submissions'),
+        'description' => t('List of accession of imported submissions.'),
+        'admin_panel' => TRUE,
+      ],
+      'zenodo' => [
+        'title' => variable_get('tpps_report_submission_zenodo_title', 'Submissions with Zenodo Deposit'),
+        'description' => t('List of Submissions which has Zenodo Depositions.'),
+        'admin_panel' => TRUE,
+      ],
+      'version' => [
+        'title' => variable_get('tpps_report_submission_version_title', 'Submission Version Changes'),
+        'description' => t('Changes in given Submission Version.'),
+        'admin_panel' => TRUE,
+      ],
+      'file' => [
+        'all' => [
+          'title' => variable_get('tpps_report_submission_file_all_title',
+            "Submission's All Files"
+          ),
+          'description' => t('List of all (existing and missing) File Ids for ALL submissions'),
+          'admin_panel' => TRUE,
+        ],
+        'none' => [
+          'title' => variable_get('tpps_report_submission_file_none_title',
+            'Submissions without Files'),
+          'description' => t('List of submissions which has no files.'),
+          'admin_panel' => TRUE,
+        ],
+        'missing' => [
+          'title' => variable_get('tpps_report_submission_file_missing_title',
+            "Submission's Missing Files"
+          ),
+          'description' => t('List submissions which has files but those files '
+          . 'are missing in filesystem.'),
+          'admin_panel' => TRUE,
+        ],
+        'type' => [
+          'title' => variable_get('tpps_report_submission_file_type_title',
+            'Submissions File Type'),
+          'description' => t('List of submissions with files of the certain type.'),
+          'admin_panel' => TRUE,
+        ],
+      ],
+    ];
+  }
 }

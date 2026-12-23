@@ -346,4 +346,32 @@ class RestApiRequest {
     return $query->execute()->fetchCol('request_id');
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   */
+  public static function alterReportList(array &$data) {
+    $data['rest_api']['request'] = [
+      'weight' => -10,
+      'list' => [
+        'title' => variable_get(
+          'tpps_report_rest_api_request_list_title',
+          'Rest API Request List'
+        ),
+        'description' => t('List of the all Rest API Requests.'),
+        'admin_panel' => TRUE,
+        'weight' => 10,
+      ],
+      'single' => [
+        'title' => variable_get(
+          'tpps_report_rest_api_request_single_title',
+          'Rest API Request Body'
+        ),
+        'description' => t('Rest API Request.'),
+        'admin_panel' => FALSE,
+        'weight' => 20,
+      ],
+    ];
+    $data['rest_api']['weight'] = 100;
+  }
+
 }

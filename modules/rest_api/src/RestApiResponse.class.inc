@@ -477,4 +477,32 @@ class RestApiResponse {
     return $data;
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   */
+  public static function alterReportList(array &$data) {
+    $data['rest_api']['response'] = [
+      'weight' => 10,
+      'list' => [
+        'weight' => 10,
+        'title' => variable_get(
+          'tpps_report_rest_api_response_list_title',
+          'Rest API Response List'
+        ),
+        'description' => t('List of the all Rest API Responses.'),
+        'admin_panel' => TRUE,
+      ],
+      'body' => [
+        'weight' => 20,
+        'title' => variable_get(
+          'tpps_report_rest_api_response_body_title',
+          'Rest API Response Body'
+        ),
+        'description' => t('Rest API Response Body.'),
+        'admin_panel' => FALSE,
+      ],
+    ];
+    $data['rest_api']['weight'] = 100;
+  }
+
 }

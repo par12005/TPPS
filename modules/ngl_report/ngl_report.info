@@ -6,3 +6,4 @@ version = 7.x-1.0
 configure = admin/config/workflow/ngl_report
 
 files[] = src/Report.class.inc
+dependencies[] = class_hook

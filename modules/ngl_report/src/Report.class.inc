@@ -499,6 +499,9 @@ class Report {
   public static function buildOverviewPage(array $list, array $parents, $admin_panel = FALSE) {
     $items = [];
     foreach ($list as $key => $value) {
+      if ($key == 'weight') {
+        continue;
+      }
       if (empty($value['title'])) {
         $output = static::buildOverviewPage($value, array_merge($parents, [$key]), $admin_panel);
         // This a list and it requires some text before to be shown correctly.
@@ -583,6 +586,9 @@ class Report {
       // List of sub-items.
       $parents[] = $name;
       foreach ($item as $sub_name => $sub_item) {
+        if ($sub_name == 'weight') {
+          continue;
+        }
         static::addSubMenuItem($items, $parents, $sub_name, $sub_item);
       }
       return;
@@ -665,6 +671,9 @@ class Report {
    * See tpps_reports_overview_page() which builds list of report links.
    * WARNING: Do not use 's' in the report's metadata.
    *
+   * Each item could have 'weight' (default is 0).
+   * -1000 is upper then 1000 (which is heavier).
+   *
    * To add new item:
    * 1. Insert item below.
    * 2. Add variable name into tpps_reports_settings_form().
@@ -672,7 +681,7 @@ class Report {
    * @todo Use nested list instead of plain and remove 'url' item.
    */
   public static function getList() {
-    return [
+    $list = [
       // Files.
       'file' => [
         'missing' => [
@@ -926,95 +935,12 @@ class Report {
           'admin_panel' => TRUE,
         ],
       ],
-      // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-      // Submission.
-      'submission' => [
-        'imported' => [
-          'title' => variable_get('tpps_report_submission_imported_title', 'Imported Submissions'),
-          'description' => t('List of accession of imported submissions.'),
-          'admin_panel' => TRUE,
-        ],
-        'zenodo' => [
-          'title' => variable_get('tpps_report_submission_zenodo_title', 'Submissions with Zenodo Deposit'),
-          'description' => t('List of Submissions which has Zenodo Depositions.'),
-          'admin_panel' => TRUE,
-        ],
-        'version' => [
-          'title' => variable_get('tpps_report_submission_version_title', 'Submission Version Changes'),
-          'description' => t('Changes in given Submission Version.'),
-          'admin_panel' => TRUE,
-        ],
-        'file' => [
-          'all' => [
-            'title' => variable_get('tpps_report_submission_file_all_title',
-              "Submission's All Files"
-            ),
-            'description' => t('List of all (existing and missing) File Ids for ALL submissions'),
-            'admin_panel' => TRUE,
-          ],
-          'none' => [
-            'title' => variable_get('tpps_report_submission_file_none_title',
-              'Submissions without Files'),
-            'description' => t('List of submissions which has no files.'),
-            'admin_panel' => TRUE,
-          ],
-          'missing' => [
-            'title' => variable_get('tpps_report_submission_file_missing_title',
-              "Submission's Missing Files"
-            ),
-            'description' => t('List submissions which has files but those files '
-            . 'are missing in filesystem.'),
-            'admin_panel' => TRUE,
-          ],
-          'type' => [
-            'title' => variable_get('tpps_report_submission_file_type_title',
-              'Submissions File Type'),
-            'description' => t('List of submissions with files of the certain type.'),
-            'admin_panel' => TRUE,
-          ],
-        ],
-      ],
-      // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-      // Rest API.
-      'rest_api' => [
-        'request' => [
-          'list' => [
-            'title' => variable_get(
-              'tpps_report_rest_api_request_list_title',
-              'Rest API Request List'
-            ),
-            'description' => t('List of the all Rest API Requests.'),
-            'admin_panel' => TRUE,
-          ],
-          'single' => [
-            'title' => variable_get(
-              'tpps_report_rest_api_request_single_title',
-              'Rest API Request Body'
-            ),
-            'description' => t('Rest API Request.'),
-            'admin_panel' => FALSE,
-          ],
-        ],
-        'response' => [
-          'list' => [
-            'title' => variable_get(
-              'tpps_report_rest_api_response_list_title',
-              'Rest API Response List'
-            ),
-            'description' => t('List of the all Rest API Responses.'),
-            'admin_panel' => TRUE,
-          ],
-          'body' => [
-            'title' => variable_get(
-              'tpps_report_rest_api_response_body_title',
-              'Rest API Response Body'
-            ),
-            'description' => t('Rest API Response Body.'),
-            'admin_panel' => FALSE,
-          ],
-        ],
-      ],
     ];
+    class_hook_alter('alterReportList', $list);
+
+    // Sorting by 'weight' key.
+    uasort($list, 'drupal_sort_weight');
+    return $list;
   }
 
   /**
