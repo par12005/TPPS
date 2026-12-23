@@ -4,6 +4,12 @@
  * Main file of the 'class_hook' module.
  */
 
+// Name of the db table and cache bin.
+define ('CLASS_HOOK_CACHE_BIN', 'cache_class_hook');
+
+// Default cache id.
+define ('CLASS_HOOK_CACHE_ID', 'class_hook_implements');
+
 /**
  * Returns an array of class names that implement a given hook method.
  *
@@ -22,12 +28,12 @@ function class_hook_implements($hook, $reset = FALSE) {
 
   if ($reset) {
     $implementations = NULL;
-    cache_clear_all('class_hook_implements', 'cache_bootstrap');
+    cache_clear_all(CLASS_HOOK_CACHE_ID, CLASS_HOOK_CACHE_BIN);
   }
 
   // Load the full map from persistent cache if static cache is empty.
   if (!isset($implementations)) {
-    if ($cache = cache_get('class_hook_implements', 'cache_bootstrap')) {
+    if ($cache = cache_get(CLASS_HOOK_CACHE_ID, CLASS_HOOK_CACHE_BIN)) {
       $implementations = $cache->data;
     }
     else {
@@ -55,6 +61,7 @@ function class_hook_implements($hook, $reset = FALSE) {
         $class = basename($file, '.class.inc');
 
         // class_exists() triggers Drupal's registry autoloader.
+        // if (class_exists($class) && method_exists($class, $hook)) {
         if (class_exists($class) && method_exists($class, $hook)) {
           $implementations[$hook][] = $class;
         }
@@ -62,7 +69,7 @@ function class_hook_implements($hook, $reset = FALSE) {
     }
 
     // Persist the updated map.
-    cache_set('class_hook_implements', $implementations, 'cache_bootstrap');
+    cache_set(CLASS_HOOK_CACHE_ID, $implementations, CLASS_HOOK_CACHE_BIN);
   }
 
   return $implementations[$hook];
@@ -103,9 +110,41 @@ function class_hook_invoke_all($hook) {
  * Passes data by reference to all implementing classes for alteration.
  *
  * Mirrors drupal_alter().
+ *
+ * @param string $hook
+ *   Name of the hook.
+ * @param mixed $data
+ *   Data to be altered.
+ * @param mixed $context1
+ *   Optional context.
+ * @param mixed $context2
+ *   Optional context.
  */
 function class_hook_alter($hook, &$data, &$context1 = NULL, &$context2 = NULL) {
   foreach (class_hook_implements($hook) as $class) {
-    $class::$hook($data, $context1, $context2);
+    if (method_exists($class, $hook)) {
+      $class::$hook($data, $context1, $context2);
+    }
+    else {
+      // Stale cache entry: clear bin so it rebuilds cleanly on the next call.
+      cache_clear_all('*', CLASS_HOOK_CACHE_BIN, TRUE);
+      drupal_static_reset(CLASS_HOOK_CACHE_ID);
+      watchdog('class_hook',
+        'Skipped missing hook method %class::%hook and cleared %bin cache.',
+        [
+          '%class' => $class,
+          '%hook' => $hook,
+          '%bin' => CLASS_HOOK_CACHE_BIN,
+        ],
+        WATCHDOG_WARNING
+      );
+    }
   }
+}
+
+/**
+ * Implements hook_flush_caches().
+ */
+function class_hook_flush_caches() {
+  return [CLASS_HOOK_CACHE_BIN];
 }
