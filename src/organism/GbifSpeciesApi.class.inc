@@ -395,4 +395,21 @@ class GbifSpeciesApi {
     return FALSE;
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   *
+   * @param array $list
+   *   Report List menu item's metadata.
+   */
+  public static function alterReportList(array &$list) {
+    $list['organism']['gbif'] = [
+      'missing' => [
+        'title' => variable_get('tpps_report_organism_gbif_missing_title',
+          'Organisms without  GBIF Taxonomy Ids'),
+        'description' => t('List of organisms which are missing GBIF Taxonomy Ids.'),
+        'admin_panel' => FALSE,
+      ],
+    ];
+  }
+
 }

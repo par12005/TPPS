@@ -3834,3 +3834,21 @@ function tpps_admin_paths() {
   ];
   return $paths;
 }
+
+/**
+ * Implements hook 'report_list_alter'.
+ *
+ * @param array $list
+ *   List of the Report menu items.
+ */
+function tpps_report_list_alter(array &$list) {
+  $list['variable_list'] = [
+    'weight' => -200,
+    'url' => 'variable-list',
+    'title' => variable_get('tpps_report_variable_list_title',
+      'TPPS module variables'
+    ),
+    'description' => t("List of TPPS module's variables with prefix 'tpps'."),
+    'admin_panel' => FALSE,
+  ];
+}

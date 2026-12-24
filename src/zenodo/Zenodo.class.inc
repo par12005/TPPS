@@ -545,7 +545,20 @@ class Zenodo {
    * This delay is Zenodo API related (not RestApi).
    */
   public static function delay() {
-    usleep(variable_get('tpps_zenodo_api_request_delay') * 1000);
+    usleep((int) variable_get('tpps_zenodo_api_request_delay') * 1000);
+  }
+
+  /**
+   * Implements class alter hook 'alterReportList'.
+   */
+  public static function alterReportList(array &$data) {
+    $data['zenodo'] = [
+      'deposition' => [
+        'title' => variable_get('tpps_report_zenodo_deposition_title', 'Zenodo Depositions'),
+        'description' => t('List of Zenodo Depositions related to current account.'),
+        'admin_panel' => TRUE,
+      ],
+    ];
   }
 
 }

@@ -296,4 +296,35 @@ class PhenotypeSynonym {
     return $cache->data[$key];
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   *
+   * @param array $list
+   *   Report List menu item's metadata.
+   */
+  public static function alterReportList(array &$list) {
+    $list['phenotype']['synonym'] = [
+      'weight' => -90,
+      'list' => [
+        'title' => variable_get('tpps_report_synonym_list_title',
+          'Phenotype Synonyms'),
+        'description' => t('List of all phenotype synonyms.'),
+        'admin_panel' => TRUE,
+      ],
+      'missing' => [
+        'title' => variable_get('tpps_report_synonym_missing_title',
+          'List of phenotypes without Synonyms'),
+        'description' => t('List of phenotypes without synonym.'),
+        'admin_panel' => TRUE,
+      ],
+      'unit_warning' => [
+        'title' => variable_get('tpps_report_synonym_unit_warning_title',
+        'Unit Warning (list of phenotypes which unit differs from Synonym)'
+        ),
+        'description' => t("List of Phenotypes which differs from Synonym's Unit."),
+        'admin_panel' => TRUE,
+      ],
+    ];
+  }
+
 }

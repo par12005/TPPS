@@ -1548,4 +1548,60 @@ class Organism {
     }
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   *
+   * @param array $list
+   *   Report List menu item's metadata.
+   */
+  public static function alterReportList(array &$list) {
+    $list['organism'] = [
+      'taxonomy' => [
+        'title' => variable_get('tpps_report_organism_taxonomy_title',
+          "All Organism's Taxonomy"
+        ),
+        'description' => t("List of the all organisms, their taxonomy "
+          . "ids by source."),
+        'admin_panel' => FALSE,
+      ],
+      'genus' => [
+        'title' => variable_get('tpps_report_organism_genus_title',
+          'Organism Genus List'
+        ),
+        'description' => t("List of all the organism's genuses and number of species in it."),
+        'admin_panel' => FALSE,
+      ],
+      'species' => [
+        'title' => variable_get('tpps_report_organism_species_title',
+          'Organism Species List'
+        ),
+        'description' => t("List of all the organism's species in genus."),
+        'admin_panel' => FALSE,
+      ],
+      'list' => [
+        'title' => variable_get('tpps_report_organism_list_title',
+          'Organism List'
+        ),
+        'description' => t('List of organisms per study.'),
+        'admin_panel' => FALSE,
+      ],
+      'new' => [
+        'title' => variable_get('tpps_report_organism_new_title', 'New Organisms'),
+        'description' => t('List of Studies with new organisms (missing in NCBI database).'),
+        'admin_panel' => TRUE,
+      ],
+      'order_family_not_exist' => [
+        'title' => variable_get('tpps_report_organism_order_family_not_exist_title',
+          'Order/Family not exist'),
+        'description' => t('Lists non-existing order/family.'),
+        'admin_panel' => TRUE,
+      ],
+      'split' => [
+        'title' => variable_get('tpps_report_organism_split_title', 'Organism Name Split'),
+        'description' => t('Shows how names are splitted.'),
+        'admin_panel' => FALSE,
+      ],
+    ];
+  }
+
 }

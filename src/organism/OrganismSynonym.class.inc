@@ -360,4 +360,44 @@ class OrganismSynonym {
     return TRUE;
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   *
+   * @param array $list
+   *   Report List menu item's metadata.
+   */
+  public static function alterReportList(array &$list) {
+    $list['organism']['synonym'] = [
+      'list' => [
+        'title' => variable_get('tpps_report_organism_synonym_list_title',
+          "Organism Synonym List"
+        ),
+        'description' => t('List of the synonyms for each organism.'),
+        'admin_panel' => FALSE,
+      ],
+      'ncbi' => [
+        'accepted' => [
+          'title' => variable_get('tpps_report_organism_synonym_ncbi_accepted_title',
+            "List of the NCBI Accepted Organism Synonym Names"
+          ),
+          'description' => t('List of the organism names treated as '
+            . 'synonyms by NCBI but stored as accepted '
+            . '(primary, canonical) organism name in "chado.organism" table.'),
+          'admin_panel' => FALSE,
+        ],
+      ],
+      'gbif' => [
+        'accepted' => [
+          'title' => variable_get('tpps_report_organism_synonym_gbif_accepted_title',
+            "List of the GBIF Accepted Organism Synonym Names"
+          ),
+          'description' => t('List of the organism names treated as '
+            . 'synonyms by GBIF but stored as accepted '
+            . '(primary, canonical) organism name in "chado.organism" table.'),
+          'admin_panel' => FALSE,
+        ],
+      ],
+    ];
+  }
+
 }

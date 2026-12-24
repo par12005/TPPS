@@ -515,4 +515,21 @@ class NcbiTaxonomy {
     return FALSE;
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   *
+   * @param array $list
+   *   Report List menu item's metadata.
+   */
+  public static function alterReportList(array &$list) {
+    $list['organism']['ncbi'] = [
+      'missing' => [
+        'title' => variable_get('tpps_report_organism_ncbi_missing_title',
+          'Organisms without  NCBI Taxonomy Ids'),
+        'description' => t('List of organisms which are missing NCBI Taxonomy Ids.'),
+        'admin_panel' => FALSE,
+      ],
+    ];
+  }
+
 }

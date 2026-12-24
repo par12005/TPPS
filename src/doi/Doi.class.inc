@@ -236,4 +236,104 @@ class Doi {
     ];
   }
 
+
+  /**
+   * Implements class alter hook 'alterReportList'.
+   *
+   * @param array $list
+   *   Report List menu item's metadata.
+   */
+  public static function alterReportList(array &$list) {
+    $list['doi']['submission'] = [
+      'publication' => [
+        'title' => variable_get('tpps_report_doi_submission_publication_title', 'Publication DOI'),
+        'description' => t('List of submissions which has Publication DOI.'),
+        'admin_panel' => TRUE,
+      ],
+      'dataset' => [
+        'title' => variable_get('tpps_report_doi_submission_dataset_title', 'Dataset DOI'),
+        // Note: Zenodo Deposition shown different data.
+        'description' => t('List of submissions which has Dataset DOI.'),
+        'admin_panel' => TRUE,
+      ],
+      'all' => [
+        'title' => variable_get('tpps_report_doi_submission_all_title', 'All DOI'),
+        // Note: Zenodo Deposition shown different data.
+        'description' => t('List of submissions which has Publication/Dataset DOI.'),
+        'admin_panel' => TRUE,
+      ],
+    ];
+    $list['doi']['publication_data'] = [
+      'all' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_all_title',
+          'All DOI Publication Data'
+        ),
+        'description' => t('Shows publication data publication_data from all sources.'),
+        'admin_panel' => TRUE,
+      ],
+      'google_scholar' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_google_scholar_title',
+          'Google Scholar DOI Publication Data'
+        ),
+        'description' => t('Shows publication data from Gooble Scholar web-site.'),
+        'admin_panel' => TRUE,
+      ],
+      'pubmed' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_pubmed_title',
+          'PubMed DOI Publication Data'
+        ),
+        'description' => t('Shows publication data from PubMed web-site.'),
+        'admin_panel' => TRUE,
+      ],
+      'pubmed_central' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_pubmed_central_title',
+          'PubMedCentral DOI Publication Data'
+        ),
+        'description' => t('Shows publication data from PubMedCentral API.'),
+        'admin_panel' => TRUE,
+      ],
+      'crossref' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_crossref_title',
+          'CrossRef DOI Publication Data'
+        ),
+        'description' => t('Shows publication data from CrossRef API.'),
+        'admin_panel' => TRUE,
+      ],
+      'dryad' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_dryad_title',
+          'Dryad DOI Publication Data'
+        ),
+        'description' => t('Shows publication data from Dryad API.'),
+        'admin_panel' => TRUE,
+      ],
+      'semantic_scholar' => [
+        'title' => variable_get(
+          'tpps_report_doi_publication_data_semantic_scholar_title',
+          'Semantic Scholar DOI Publication Data'
+        ),
+        'description' => t('Shows publication data from Semantic Scholar API.'),
+        'admin_panel' => TRUE,
+      ],
+    ];
+    $list['doi']['duplicates'] = [
+      'title' => variable_get(
+        'tpps_report_doi_duplicates_title',
+        'DOI Duplicates'),
+      'description' => t('List of submissions with the same Publication DOI.'),
+      'admin_panel' => TRUE,
+    ];
+    $list['doi']['missing'] = [
+      'title' => variable_get('tpps_report_doi_missing_title', 'Missing DOI'),
+      'description' => t('List of Studies without DOI attached.'),
+      'admin_panel' => TRUE,
+    ];
+  }
+
+
 }

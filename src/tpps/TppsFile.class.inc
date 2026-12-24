@@ -317,4 +317,38 @@ class TppsFile {
     }
   }
 
+  /**
+   * Implements class alter hook 'alterReportList'.
+   */
+  public static function alterReportList(array &$data) {
+    $data['file'] = [
+      'weight' => -100,
+      'missing' => [
+       'weight' => 10,
+        'title' => variable_get('tpps_report_file_missing_title',
+          'Files missing in filesystem'
+        ),
+        'description' => t("List of all (including submission's) files missing "
+        . "in filesystem but present in DB table 'file_managed'."),
+        'admin_panel' => TRUE,
+      ],
+      'not_used' => [
+       'weight' => 20,
+        'title' => variable_get('tpps_report_file_not_used_title',
+          'Not used files'
+        ),
+        'description' => t("List of the files which not used by any study."),
+        'admin_panel' => TRUE,
+      ],
+      'orphan' => [
+       'weight' => 30,
+        'title' => variable_get('tpps_report_file_orphan_title',
+          'Orphan files'
+        ),
+        'description' => t('List of the files which do not belong to any submission.'),
+        'admin_panel' => TRUE,
+      ],
+    ];
+  }
+
 }
