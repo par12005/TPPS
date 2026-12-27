@@ -448,10 +448,22 @@ function tpps_menu() {
   tpps_menu_add_submission_tag($items);
   tpps_menu_add_detials_pages($items);
   tpps_menu_add_settings_pages($items);
-  module_load_include('inc', 'tpps', 'src/Report.class');
-  Report::addAllMenuItems($items);
   tpps_menu_add_submission_pages($items);
   tpps_menu_add_api($items);
+
+  // Reports.
+  // Check if function exists to avoid module dependency.
+  if (function_exists('class_hook_alter')) {
+    // Add parent menu item.
+    $items['admin/reports/tpps'] = [
+      'title' => 'TPPS rep',
+      'description' => t('TPPS Reports'),
+      'page callback' => 'Report::printOverviewPage',
+      'access arguments' => ['administer tpps module'],
+    ];
+    // Add sub items.
+    class_hook_alter('alterMenuItemList', $items);
+  }
 
   $items['admin/reports/tpps/doi/publication_data/%/%'] = [
     'title' => 'DOI Publication Data',
@@ -3842,7 +3854,7 @@ function tpps_admin_paths() {
  *   List of the Report menu items.
  */
 function tpps_report_list_alter(array &$list) {
-  $list['variable_list'] = [
+  $list['tpps']['variable_list'] = [
     'weight' => -200,
     'url' => 'variable-list',
     'title' => variable_get('tpps_report_variable_list_title',
@@ -3851,4 +3863,26 @@ function tpps_report_list_alter(array &$list) {
     'description' => t("List of TPPS module's variables with prefix 'tpps'."),
     'admin_panel' => FALSE,
   ];
+}
+
+/**
+ * Implements alter-hook 'report_menu_item'.
+ *
+ * @param array $list
+ *   List of the all menu items.
+ * @param string $path
+ *   Path to the menu item.
+ * @param array $item
+ *   Current menu item metadata.
+ */
+function tpps_report_menu_item_alter( array &$list, $path, $item) {
+  $menu_path = 'admin/reports/' . $path;
+  $list[$menu_path]['access callback'] = 'tpps_access';
+  $list[$menu_path]['access arguments'] = ['administer tpps module'];
+
+  // TPPS Admin Panel.
+  if (!empty($item['admin_panel'])) {
+    $list['tpps-admin-panel/reports/' . str_replace('tpps/', '', $path)]
+      = $list[$menu_path];
+  }
 }

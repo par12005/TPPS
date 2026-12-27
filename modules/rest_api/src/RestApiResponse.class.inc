@@ -480,8 +480,8 @@ class RestApiResponse {
   /**
    * Implements class alter hook 'alterReportList'.
    */
-  public static function alterReportList(array &$data) {
-    $data['rest_api']['response'] = [
+  public static function alterReportList(array &$list) {
+    $list['rest_api']['response'] = [
       'weight' => 10,
       'list' => [
         'weight' => 10,
@@ -502,7 +502,7 @@ class RestApiResponse {
         'admin_panel' => FALSE,
       ],
     ];
-    $data['rest_api']['weight'] = 100;
+    $list['rest_api']['weight'] = 100;
   }
 
 }

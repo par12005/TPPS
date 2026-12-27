@@ -367,7 +367,7 @@ class OrganismSynonym {
    *   Report List menu item's metadata.
    */
   public static function alterReportList(array &$list) {
-    $list['organism']['synonym'] = [
+    $list['tpps']['organism']['synonym'] = [
       'list' => [
         'title' => variable_get('tpps_report_organism_synonym_list_title',
           "Organism Synonym List"

@@ -502,19 +502,20 @@ class Report {
       if ($key == 'weight') {
         continue;
       }
+      $path = $key;
+      if (count($parents)) {
+        $path = implode('/', $parents) . '/' . $key;
+      }
       if (empty($value['title'])) {
         $output = static::buildOverviewPage($value, array_merge($parents, [$key]), $admin_panel);
         // This a list and it requires some text before to be shown correctly.
-        $items[] = '<strong>' . check_plain(strtoupper($key)) . ':</strong> ' . (string) $output;
+        $items[] = '<strong>' .
+          l(t('@name', ['@name' => strtoupper($key)]), 'admin/reports/' . $path)
+          . ':</strong>' . (string) $output;
       }
       else {
         // Build URL.
-        $path = $key;
-        if (isset($parents[0])) {
-          $path = implode('/', $parents) . '/' . $key;
-        }
-
-        $output = l(t($value['title']), 'admin/reports/tpps/' . $path,
+        $output = l(t($value['title']), 'admin/reports/' . $path,
           ['attributes' => ['title' => $value['description']]]
         );
         if (!$admin_panel) {
@@ -530,25 +531,15 @@ class Report {
   // Menu.
 
   /**
-   * Adds report menu items for hook_menu().
+   * Implements class-hook 'alterMenuItemList'.
    *
-   * To add new item: see reports/README.md.
+   * Adds report menu items for hook_menu().
    *
    * @param array $items
    *   Menu items.
-   *
-   * @todo Minor. Rename folder 'reports' to 'report'.
    */
-  public static function addAllMenuItems(array &$items = []) {
+  public static function alterMenuItemList(array &$items = []) {
     $items = $items ?? [];
-    // Add parent menu item.
-    $items['admin/reports/tpps'] = [
-      'title' => 'TPPS Reports',
-      'description' => 'TPPS module reports',
-      'page callback' => 'Report::printOverviewPage',
-      'access arguments' => ['administer tpps module'],
-    ];
-
     foreach (static::getList() as $name => $item) {
       static::addSubMenuItem($items, [], $name, $item);
     }
@@ -565,7 +556,8 @@ class Report {
    * @param string $name
    *   Current element name.
    * @param array $item
-   *   Item. Could be a single item metadata or list of subelements.
+   *   Item metadata.
+   *   A single item metadata or list of the sub-elements.
    *
    * @todo Use hook_menu_alter() to add menu items form 'report' module.
    * @todo Implement new hook: 'add_report' to allow other modules to  provide
@@ -574,16 +566,22 @@ class Report {
   public static function addSubMenuItem(array &$items, array $parents, $name, array $item) {
     if (empty($item['title'])) {
       // Create parent menu item.
-      // @TODO Show sub-items.
       $path = static::getMenuPath($name, $parents);
-      $items['admin/reports/tpps/' . $path] =
-      $items['tpps-admin-panel/reports/' . $path] = [
-        'title' => check_plain(ucfirst($name)),
+
+      // Build title.
+      $abbreviation_list = ['tpps', 'gbif', 'ncbi', 'doi', 'rest_api'];
+      if (in_array(strtolower($name), $abbreviation_list)) {
+        $title = check_plain(strtoupper($name));
+      }
+      else {
+        $title = check_plain(ucfirst($name));
+      }
+      $items['admin/reports/' . $path] = [
+        'title' => $title,
         'page callback' => 'Report::showItems',
-        'access callback' => 'tpps_access',
-        'access arguments' => ['administer tpps module'],
       ];
-      // List of sub-items.
+      drupal_alter('report_menu_item', $items, $path, $item);
+      // Add sub-items.
       $parents[] = $name;
       foreach ($item as $sub_name => $sub_item) {
         if ($sub_name == 'weight') {
@@ -591,20 +589,19 @@ class Report {
         }
         static::addSubMenuItem($items, $parents, $sub_name, $sub_item);
       }
-      return;
     }
-
-    $page_callback = static::getCallbackName($name, $parents);
-    $path = static::getMenuPath($name, $parents);
-    $items['admin/reports/tpps/' . $path] =
-    $items['tpps-admin-panel/reports/' . $path] = [
-      'title' => $item['title'],
-      'description' => $item['description'],
-      'page callback' => $page_callback,
-      'access callback' => 'tpps_access',
-      'access arguments' => ['administer tpps module'],
-      'file' => static::getFilePath($name, $parents),
-    ];
+    else {
+      // Single menu item.
+      $path = static::getMenuPath($name, $parents);
+      $items['admin/reports/' . $path] = [
+        'title' => $item['title'],
+        'description' => $item['description'],
+        'page callback' => static::getCallbackName($name, $parents),
+        'module' => $parents[0] ?? NULL,
+        'file' => static::getFilePath($name, $parents),
+      ];
+      drupal_alter('report_menu_item', $items, $path, $item);
+    }
   }
 
   /**
@@ -619,12 +616,12 @@ class Report {
    *   Returns path.
    */
   public static function getMenuPath($name, array $parents = []) {
-    if (isset($parents[0])) {
+    if (count($parents)) {
       // @TODO Minor. Convert other reports to use the same filename.
       return implode('/', $parents) . '/' . $name;
     }
     else {
-      // Outdated reports.
+      // Legacy reports.
       return $name;
     }
   }
@@ -641,7 +638,16 @@ class Report {
    *   Returns path to the file which contains helper code to process report.
    */
   public static function getFilePath($name, array $parents = []) {
-    return 'reports/' . static::getMenuPath($name, $parents) . '.inc';
+    if (count($parents)) {
+      // Remove first element (module name).
+      array_shift($parents);
+      return 'reports/' . static::getMenuPath($name, $parents) . '.inc';
+    }
+    else {
+      watchdog('ngl_report', 'Module not found. Menu path: @name',
+        ['@name' => $name], WATCHDOG_ERROR
+      );
+    }
   }
 
   /**
@@ -656,11 +662,13 @@ class Report {
    *   Returns callback name.
    */
   public static function getCallbackName($name, array $parents = []) {
-    if (isset($parents[0])) {
+    if (count($parents)) {
+      // Remove first element (module name).
+      array_shift($parents);
       return 'tpps_report_' . implode('_', $parents) . '_' . $name;
     }
     else {
-      // Outdated reports.
+      // Legacy reports.
       return 'tpps_admin_' . $name . '_report';
     }
   }
@@ -673,6 +681,21 @@ class Report {
    *
    * Each item could have 'weight' (default is 0).
    * -1000 is upper then 1000 (which is heavier).
+   * Upper element key must be a module name.
+   *
+   * Example:
+   * $module_name = 'tpps';
+   * $list[$module_name]['phenotype']['synonym'] = [
+   *   'weight' => -90,
+   *   'list' => [
+   *     // Path: /admin/reports/tpps/phenotype/synonym/list
+   *     // File: /TGDR/reports/phenotype/synonym/list.inc
+   *     'title' => variable_get('tpps_report_synonym_list_title',
+   *       'Phenotype Synonyms'),
+   *     'description' => t('List of all phenotype synonyms.'),
+   *     'admin_panel' => TRUE,
+   *   ],
+   *  ];
    *
    * To add new item:
    * 1. Insert item below.
@@ -688,6 +711,7 @@ class Report {
       class_hook_alter('alterReportList', $list);
     }
     // Allow other modules to alter list of reports.
+    // hook_report_list_alter().
     drupal_alter('report_list', $list);
     // Sorting by 'weight' key.
     uasort($list, 'drupal_sort_weight');
@@ -717,7 +741,7 @@ class Report {
       return call_user_func($callback, $context);
     }
     else {
-      watchdog('tpps', 'Report callback @callback not found.',
+      watchdog('ngl_report', 'Report callback @callback not found.',
         ['@callback' => $callback], WATCHDOG_WARNING
       );
     }
@@ -774,19 +798,17 @@ class Report {
    *   Returns rendered list of the menu sub-items.
    */
   public static function showItems() {
-    $current_path = arg();
+    $current_path = (array) arg();
+    $sub_parents  = array_diff($current_path, ['admin', 'reports']);
     $report_list = static::getList();
-    foreach ($current_path as $item) {
-      if (in_array($item, ['admin', 'reports', 'tpps'])) {
-        continue;
-      }
-      // @TODO Implement multiple levels support.
-      $sub_item_list = TppsArray::get($report_list, [$item]);
-      if (!empty($sub_item_list)) {
-        return static::buildOverviewPage($sub_item_list, [$item]);
-      }
+
+    $sub_item_list = TppsArray::get($report_list, $sub_parents);
+    if (!empty($sub_item_list)) {
+      return static::buildOverviewPage($sub_item_list, $sub_parents);
     }
-    return "Empty";
+    else {
+      return t('No reports found.');
+    }
   }
 
   /**

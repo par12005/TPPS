@@ -522,7 +522,7 @@ class NcbiTaxonomy {
    *   Report List menu item's metadata.
    */
   public static function alterReportList(array &$list) {
-    $list['organism']['ncbi'] = [
+    $list['tpps']['organism']['ncbi'] = [
       'missing' => [
         'title' => variable_get('tpps_report_organism_ncbi_missing_title',
           'Organisms without  NCBI Taxonomy Ids'),

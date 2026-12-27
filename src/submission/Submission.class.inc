@@ -3481,8 +3481,8 @@ class Submission {
   /**
    * Implements class alter hook 'alterReportList'.
    */
-  public static function alterReportList(array &$data) {
-    $data['submission'] = [
+  public static function alterReportList(array &$list) {
+    $list['tpps']['submission'] = [
       'weight' => 90,
       'imported' => [
         'title' => variable_get('tpps_report_submission_imported_title', 'Imported Submissions'),

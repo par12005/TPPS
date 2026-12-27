@@ -25,7 +25,7 @@ class Hook {
    *   Report List menu item's metadata.
    */
   public static function alterReportList(array &$list) {
-    $list['submission'] = [
+    $list['tpps']['submission'] = [
       'weight' => 90,
       'imported' => [
         'title' => variable_get('tpps_report_submission_imported_title', 'Imported Submissions'),

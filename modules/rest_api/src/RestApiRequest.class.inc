@@ -349,8 +349,8 @@ class RestApiRequest {
   /**
    * Implements class alter hook 'alterReportList'.
    */
-  public static function alterReportList(array &$data) {
-    $data['rest_api']['request'] = [
+  public static function alterReportList(array &$list) {
+    $list['rest_api']['request'] = [
       'weight' => -10,
       'list' => [
         'title' => variable_get(
@@ -371,7 +371,7 @@ class RestApiRequest {
         'weight' => 20,
       ],
     ];
-    $data['rest_api']['weight'] = 100;
+    $list['rest_api']['weight'] = 100;
   }
 
 }

@@ -303,9 +303,12 @@ class PhenotypeSynonym {
    *   Report List menu item's metadata.
    */
   public static function alterReportList(array &$list) {
-    $list['phenotype']['synonym'] = [
+    $module_name = 'tpps';
+    $list[$module_name]['phenotype']['synonym'] = [
       'weight' => -90,
       'list' => [
+        // Path: /admin/reports/tpps/phenotype/synonym/list
+        // File: /TGDR/reports/phenotype/synonym/list.inc
         'title' => variable_get('tpps_report_synonym_list_title',
           'Phenotype Synonyms'),
         'description' => t('List of all phenotype synonyms.'),

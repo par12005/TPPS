@@ -551,8 +551,8 @@ class Zenodo {
   /**
    * Implements class alter hook 'alterReportList'.
    */
-  public static function alterReportList(array &$data) {
-    $data['zenodo'] = [
+  public static function alterReportList(array &$list) {
+    $list['tpps']['zenodo'] = [
       'deposition' => [
         'title' => variable_get('tpps_report_zenodo_deposition_title', 'Zenodo Depositions'),
         'description' => t('List of Zenodo Depositions related to current account.'),

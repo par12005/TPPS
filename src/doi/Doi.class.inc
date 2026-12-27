@@ -244,7 +244,7 @@ class Doi {
    *   Report List menu item's metadata.
    */
   public static function alterReportList(array &$list) {
-    $list['doi']['submission'] = [
+    $list['tpps']['doi']['submission'] = [
       'publication' => [
         'title' => variable_get('tpps_report_doi_submission_publication_title', 'Publication DOI'),
         'description' => t('List of submissions which has Publication DOI.'),
@@ -263,7 +263,7 @@ class Doi {
         'admin_panel' => TRUE,
       ],
     ];
-    $list['doi']['publication_data'] = [
+    $list['tpps']['doi']['publication_data'] = [
       'all' => [
         'title' => variable_get(
           'tpps_report_doi_publication_data_all_title',
@@ -321,14 +321,14 @@ class Doi {
         'admin_panel' => TRUE,
       ],
     ];
-    $list['doi']['duplicates'] = [
+    $list['tpps']['doi']['duplicates'] = [
       'title' => variable_get(
         'tpps_report_doi_duplicates_title',
         'DOI Duplicates'),
       'description' => t('List of submissions with the same Publication DOI.'),
       'admin_panel' => TRUE,
     ];
-    $list['doi']['missing'] = [
+    $list['tpps']['doi']['missing'] = [
       'title' => variable_get('tpps_report_doi_missing_title', 'Missing DOI'),
       'description' => t('List of Studies without DOI attached.'),
       'admin_panel' => TRUE,

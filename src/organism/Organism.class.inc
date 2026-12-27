@@ -1555,7 +1555,7 @@ class Organism {
    *   Report List menu item's metadata.
    */
   public static function alterReportList(array &$list) {
-    $list['organism'] = [
+    $list['tpps']['organism'] = [
       'taxonomy' => [
         'title' => variable_get('tpps_report_organism_taxonomy_title',
           "All Organism's Taxonomy"

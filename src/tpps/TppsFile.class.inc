@@ -320,8 +320,8 @@ class TppsFile {
   /**
    * Implements class alter hook 'alterReportList'.
    */
-  public static function alterReportList(array &$data) {
-    $data['file'] = [
+  public static function alterReportList(array &$list) {
+    $list['tpps']['file'] = [
       'weight' => -100,
       'missing' => [
        'weight' => 10,
