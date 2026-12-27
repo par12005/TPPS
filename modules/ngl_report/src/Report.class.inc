@@ -80,12 +80,7 @@ class Report {
    */
   public static function getCache($name) {
     $cid = $name;
-    if (strpos($name, 'tpps_report_') === FALSE) {
-      // $name contains report name (not function's name).
-      $cid = 'tpps_report_' . $name;
-    }
-    $cache_bin = TPPS_CACHE_BIN ?? 'cache';
-    $cache = cache_get($cid, $cache_bin);
+    $cache = cache_get($cid, NGL_REPORT_CACHE_BIN);
     return $cache->data;
   }
 
@@ -103,16 +98,11 @@ class Report {
    */
   public static function resetCache($name) {
     $cid = $name;
-    if (strpos($name, 'tpps_report_') === FALSE) {
-      // $name contains report name (not function's name).
-      $cid = 'tpps_report_' . $name;
-    }
-    $cache_bin = TPPS_CACHE_BIN ?? 'cache';
-    $cache = cache_get($cid, $cache_bin);
+    $cache = cache_get($cid, NGL_REPORT_CACHE_BIN);
     // Note: not all repoorts are using caching so we need to check.
     if (!empty($cache) && !empty($cache->data)) {
       $cache->data = NULL;
-      cache_set($cid, $cache->data, $cache_bin);
+      cache_set($cid, $cache->data, NGL_REPORT_CACHE_BIN);
       return TRUE;
     }
     return FALSE;
@@ -259,10 +249,8 @@ class Report {
       $_GET['filter'] ?? $report['filter'] ?? 'none'
     );
 
-    $cid = __FUNCTION__;
-    // $cid = __METHOD__;
-    $cache_bin = TPPS_CACHE_BIN ?? 'cache';
-    $cache = cache_get($cid, $cache_bin);
+    $cid = $report['name'];
+    $cache = cache_get($cid, NGL_REPORT_CACHE_BIN);
 
     // To have 'reset' parameter working in URL we need to remove it from the
     // data used to build unique key.
@@ -270,12 +258,15 @@ class Report {
     unset($key_data['table_sort']['query']['reset']);
     $key = md5(json_encode($key_data));
 
-    // Get content.
-    if ($reset || empty($cache) || empty($cache->data[$report['name']][$key])) {
-      // Note: Reset all report's data.
+    if ($reset) {
+      // Note: Reset will erase all the report's data.
       $cache->data[$report['name']] = NULL;
+    }
+
+    // Get content.
+    if (empty($cache->data[$report['name']][$key])) {
       $cache->data[$report['name']][$key] = Report::buildContent($report);
-      cache_set($cid, $cache->data, $cache_bin);
+      cache_set($cid, $cache->data, NGL_REPORT_CACHE_BIN);
     }
     $content = $cache->data[$report['name']][$key] ?? '';
 

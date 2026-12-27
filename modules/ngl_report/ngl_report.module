@@ -5,6 +5,12 @@
  * Manages reports.
  */
 
+// Name of the db table and cache bin.
+define('NGL_REPORT_CACHE_BIN', 'cache_ngl_report');
+
+// Default cache id.
+define ('NGL_REPORT_CACHE_ID', 'ngl_report');
+
 /**
  * Implements hook_permission().
  */
@@ -30,4 +36,11 @@ function ngl_report_menu() {
     'file' => 'admin/ngl_report.inc',
   ];
   return $items;
+}
+
+/**
+ * Implements hook_flush_caches().
+ */
+function ngl_report_flush_caches() {
+  return [NGL_REPORT_CACHE_BIN];
 }
